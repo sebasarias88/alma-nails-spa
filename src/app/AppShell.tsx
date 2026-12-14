@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Bell, CalendarDays, ExternalLink, HandCoins, Home, Menu, Plus, ShoppingBag, Users, Wallet, WifiOff } from 'lucide-react'
+import { Bell, CalendarDays, ExternalLink, HandCoins, Home, LogOut, Menu, Plus, ShoppingBag, Users, Wallet, WifiOff } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { formatShortDate, formatTime } from '@shared/format'
 import type { Role } from '@shared/types'
@@ -9,7 +9,7 @@ import { AnimatePresence, m, PageIn, spring, Stagger, StaggerItem } from '@/comp
 import { useToast } from '@/components/toast'
 import { cx, EmptyState, Sheet, Spinner } from '@/components/ui'
 import { setBadge } from '@/lib/push'
-import { keys, useAuth, useBootstrap, useNotifications, useRole } from '@/lib/queries'
+import { keys, useAuth, useBootstrap, useLogout, useNotifications, useRole } from '@/lib/queries'
 import { useQueryClient } from '@tanstack/react-query'
 import { Login } from './Login'
 import { NewAppointmentSheet, type NewAppointmentPreset } from './NewAppointmentSheet'
@@ -125,16 +125,19 @@ function SignedIn({ demo }: { demo: boolean }) {
               </nav>
             ))}
           </div>
-          <div className="flex shrink-0 items-center gap-3 border-t border-nude/70 px-5 py-3">
-            <StaffAvatar staff={me} size="sm" />
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-semibold">{user?.name}</p>
-              <p className="text-xs text-muted">{roleLabel[role]}</p>
+          <div className="shrink-0 border-t border-nude/70 px-4 pt-3 pb-4">
+            <div className="flex items-center gap-3 px-1">
+              <StaffAvatar staff={me} size="sm" />
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="truncate text-sm font-semibold">{user?.name}</p>
+                <p className="text-xs text-muted">{roleLabel[role]}</p>
+              </div>
+              <a href="/" target="_blank" rel="noopener" title="Ver la página de reservas" className="grid size-9 place-items-center rounded-full text-muted hover:bg-blush hover:text-ink">
+                <ExternalLink className="size-4" />
+                <span className="sr-only">Ver la página de reservas</span>
+              </a>
             </div>
-            <a href="/" target="_blank" rel="noopener" title="Ver la página de reservas" className="grid size-9 place-items-center rounded-full text-muted hover:bg-blush hover:text-ink">
-              <ExternalLink className="size-4" />
-              <span className="sr-only">Ver la página de reservas</span>
-            </a>
+            <LogoutButton className="mt-3" />
           </div>
         </aside>
 
@@ -191,6 +194,23 @@ function SignedIn({ demo }: { demo: boolean }) {
       <NotificationCenter open={bellOpen} onClose={() => setBellOpen(false)} />
       <NotificationWatcher />
     </NewAppointmentCtx.Provider>
+  )
+}
+
+/** Visible sign-out: at the bottom of the sidebar (desktop) and of the "Más" page (phone). */
+export function LogoutButton({ className }: { className?: string }) {
+  const { logout, loading } = useLogout()
+  return (
+    <button
+      type="button"
+      onClick={logout}
+      disabled={loading}
+      aria-busy={loading || undefined}
+      className={cx('flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-danger ring-1 ring-danger/25 transition-colors hover:bg-danger/8 disabled:opacity-60', className)}
+    >
+      {loading ? <Spinner className="size-4" /> : <LogOut className="size-4" />}
+      Cerrar sesión
+    </button>
   )
 }
 

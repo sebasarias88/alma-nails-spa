@@ -3,13 +3,16 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { useAuth, useRole } from '@/lib/queries'
+import { useAuth, useBootstrap, useRole } from '@/lib/queries'
 import { itemsFor } from './menu'
+import { LogoutButton } from './AppShell'
+import { StaffAvatar } from './pickers'
 import { Stagger, StaggerItem } from '@/components/motion'
 
 export function More() {
-  const { role } = useRole()
+  const { role, user } = useRole()
   const auth = useAuth()
+  const me = useBootstrap().data?.staff.find(s => s.id === user?.staffId) ?? null
   const items = itemsFor(role, !!auth.data?.demo)
   return (
     <div className="flex flex-col gap-4">
@@ -30,6 +33,17 @@ export function More() {
           </StaggerItem>
         ))}
       </Stagger>
+      {/* Phone: who is signed in, and the way out (on desktop it lives in the sidebar). */}
+      <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-nude/60 md:hidden">
+        <div className="flex items-center gap-3">
+          <StaffAvatar staff={me} size="sm" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate font-semibold">{user?.name}</p>
+            <p className="truncate text-sm text-muted">{user?.email}</p>
+          </div>
+        </div>
+        <LogoutButton className="h-11" />
+      </div>
       <a href="/" target="_blank" rel="noopener" className="text-center text-sm font-semibold text-clay underline lg:hidden">
         Ver la página de reservas
       </a>
