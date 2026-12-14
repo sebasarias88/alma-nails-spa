@@ -3,7 +3,9 @@
 export type DepositRule = 'inherit' | 'always' | 'never'
 export type AppointmentStatus = 'pending' | 'confirmed' | 'arrived' | 'completed' | 'no_show' | 'cancelled'
 export type DepositStatus = 'none' | 'pending' | 'received' | 'refunded' | 'forfeited'
-export type PaymentMethod = 'cash' | 'nequi' | 'daviplata' | 'transfer' | 'card' | 'other'
+export type PaymentMethod = 'cash' | 'nequi' | 'daviplata' | 'transfer' | 'card' | 'online' | 'other'
+/** How the client pays on the gateway's checkout. */
+export type OnlinePayMethod = 'nequi' | 'pse' | 'card' | 'bancolombia'
 export type OtherIncomeCategory = 'external_work' | 'product_sale' | 'class' | 'other'
 export type ExpenseCategory = 'supplies' | 'rent' | 'utilities' | 'transport' | 'training' | 'equipment' | 'payroll' | 'products' | 'other'
 export type TimeOffKind = 'block' | 'lunch' | 'day_off' | 'vacation' | 'personal'
@@ -281,6 +283,8 @@ export interface AppointmentSummary {
   publicToken: string
   services: AppointmentServiceLine[]
   paid: number
+  /** Paid in advance through the payment gateway. */
+  paidOnline: number
   messages: string[]
 }
 
@@ -377,6 +381,8 @@ export interface PublicCatalog {
   hours: WorkingRange[]
   gallery: GalleryItem[]
   turnstileSiteKey: string | null
+  /** Clients can pay their appointment online (payment gateway). */
+  onlinePayments: boolean
   staff: PublicStaff[]
 }
 
@@ -397,6 +403,16 @@ export interface PublicAppointment {
   business: BusinessSettings
   paymentInstructions: string | null
   payments: PaymentAccount[]
+  onlinePayments: boolean
+  /** Already paid online, and what is still left to pay before the visit. */
+  paidOnline: number
+  balance: number | null
+}
+
+export interface OnlinePaymentResult {
+  appointment: PublicAppointment
+  reference: string
+  amount: number
 }
 
 // ---------------------------------------------------------------- settings

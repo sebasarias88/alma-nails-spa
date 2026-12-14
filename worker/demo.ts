@@ -2,10 +2,11 @@ import { searchKey } from '../shared/phone'
 import { formatShortDate, formatTime } from '../shared/format'
 import { addDays, todayLocal } from '../shared/time'
 import type { User } from '../shared/types'
-import { createAppointment, loadCatalog, loadScheduleContext, slotsForDays } from './data'
+import { createAppointment, loadCatalog, loadScheduleContext, loadSettings, slotsForDays } from './data'
 import type { Env } from './env'
 import { json } from './http'
 import { fail, isManager, loadAppointments, now, uid } from './lib'
+import { onlineOptions, payOnline } from './online'
 import { notifyNewBooking } from './public'
 import { morningSummary, sendPush } from './push'
 
@@ -64,6 +65,18 @@ export async function demoRoute(request: Request, env: Env, path: string, user: 
       { managers: true, staffId: a.staffId },
     )
     return json({ ok: true })
+  }
+
+  // A client pays her upcoming appointment online (deposit if one is pending, otherwise all of it).
+  if (path === 'simulate-payment' && request.method === 'POST') {
+    const settings = await loadSettings(db)
+    const list = (await loadAppointments(db, "a.status IN ('pending','confirmed') AND a.starts_at > ?", [now()])).filter(a => !a.paidOnline && onlineOptions(a, settings.deposits.value))
+    if (!list.length) fail(409, 'No hay citas próximas con pagos pendientes')
+    const a = pick(list.slice(0, 12))
+    const opts = onlineOptions(a, settings.deposits.value)!
+    const method = pick(['nequi', 'nequi', 'pse', 'card', 'bancolombia'] as const)
+    const r = await payOnline(env, a, opts.deposit && Math.random() < 0.6 ? 'deposit' : 'full', method, exec)
+    return json({ ...r, clientName: a.clientName })
   }
 
   // The 7 a. m. summary, now: one for the front desk and one for each artist with her own day.

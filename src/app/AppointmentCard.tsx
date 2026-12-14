@@ -1,4 +1,4 @@
-import { Image as ImageIcon } from 'lucide-react'
+import { CreditCard, Image as ImageIcon } from 'lucide-react'
 import { formatMoney, formatTime } from '@shared/format'
 import type { AppointmentSummary } from '@shared/types'
 import { cx } from '@/components/ui'
@@ -35,6 +35,12 @@ export function AppointmentCard({ a, onOpen, compact }: { a: AppointmentSummary;
           {a.services.map(s => s.name).join(' + ')}
           {!compact && (a.complimentary ? ' · 🎁 Obsequio' : a.expectedTotal != null && ` · ${formatMoney(a.expectedTotal)}`)}
         </span>
+        {a.paidOnline > 0 && (
+          <span className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-sage/15 px-2 py-0.5 text-xs font-semibold text-sage">
+            <CreditCard className="size-3.5" aria-hidden />
+            {a.expectedTotal != null && a.paidOnline >= a.expectedTotal ? 'Pagó todo en línea' : `Abonó ${formatMoney(a.paidOnline)} en línea`}
+          </span>
+        )}
       </span>
     </button>
   )

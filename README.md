@@ -15,6 +15,10 @@ pnpm dev       # http://localhost:5173  (página pública)  ·  http://localhost
 (citas de las últimas semanas, la agenda de hoy a medio hacer, la quincena con comisiones y vales).
 Si `pnpm dev` está corriendo, detenlo antes de `pnpm demo` y vuelve a arrancarlo.
 
+**Demo en Cloudflare:** `pnpm demo:remote` aplica las migraciones nuevas y recarga los datos de prueba
+(borra clientas, citas y movimientos de dinero anteriores para que las fechas vuelvan a girar alrededor de hoy;
+las cuentas del equipo y los celulares con notificaciones se conservan). Después, `pnpm run deploy`.
+
 **Cuentas de demo** (contraseña `alma2026`; en la pantalla de ingreso hay botones para entrar con un toque):
 
 | Rol | Correo | Qué ve |
@@ -24,13 +28,14 @@ Si `pnpm dev` está corriendo, detenlo antes de `pnpm demo` y vuelve a arrancarl
 | Manicurista | jaritza@ · valentina@ · sofia@almanails.demo | Solo su agenda, sus clientas del día y sus ganancias |
 
 **Probar notificaciones:** entra como dueña o recepción → **Más → Probar el sistema**.
-Ahí se simula una reserva en línea, una cancelación o el resumen de las 7 a. m. El aviso llega a la campanita
+Ahí se simula una reserva en línea, un pago en línea, una cancelación o el resumen de las 7 a. m. El aviso llega a la campanita
 de la app al instante, y como notificación del navegador si la activas en **Más → Notificaciones** (Chrome en el Mac funciona en `localhost`).
 También puedes reservar de verdad desde la página pública en otra pestaña.
 
 ## Qué hay
 
 - **Página pública** (`/`): galería de trabajos, servicios con precios, equipo, el spa, horario y ubicación. Reserva en 5 pasos (servicios → manicurista o "la que esté libre" → día → hora → datos). Solo muestra horas libres de quien puede hacer esos servicios.
+- **Pagos en línea (pasarela):** al reservar, o desde el link de su cita, la clienta paga el abono o la cita completa con Nequi, PSE, tarjeta o Botón Bancolombia. La cita se confirma sola, el equipo recibe el aviso y en la caja solo se cobra lo que falta. En el demo el pago es simulado (`DEMO_MODE=1`); en producción se conecta Wompi (o la pasarela que elijan) y el pago se registra solo cuando llega el webhook firmado de la pasarela (ver `worker/online.ts`).
 - **App del equipo** (`/app`), con permisos por rol que valida el servidor:
   - **Hoy:** el día del spa y de cada manicurista, por confirmar, recordatorios, cumpleaños, stock bajo.
   - **Agenda:** vista por columnas (una por manicurista), semana, mes y lista. Bloqueos para todo el spa o para una persona.

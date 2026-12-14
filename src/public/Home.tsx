@@ -18,6 +18,7 @@ import { BirthdayField, completeBirthday } from '@/components/BirthdayField'
 import { PaymentAccounts } from './PaymentAccounts'
 import { Turnstile } from './Turnstile'
 import { WaitlistSheet } from './WaitlistSheet'
+import { OnlinePayCard } from './OnlinePay'
 
 const useCatalog = () => useQuery({ queryKey: ['public-catalog'], queryFn: () => api<PublicCatalog>('public/catalog'), staleTime: 60_000 })
 
@@ -768,7 +769,11 @@ function DetailsStep({
             </span>
           </label>
         )}
-        {catalog.deposits.enabled && <p className="text-sm text-muted">Puede que te pidamos un abono para separar tu cita; te lo confirmamos por WhatsApp.</p>}
+        {catalog.onlinePayments ? (
+          <p className="text-sm text-muted">Al separarla puedes pagar en línea el abono o la cita completa (Nequi, PSE o tarjeta).</p>
+        ) : (
+          catalog.deposits.enabled && <p className="text-sm text-muted">Puede que te pidamos un abono para separar tu cita; te lo confirmamos por WhatsApp.</p>
+        )}
         <Turnstile siteKey={catalog.turnstileSiteKey} onToken={onToken} />
         {error && (
           <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -784,7 +789,9 @@ function DetailsStep({
   )
 }
 
-function DoneStep({ a, onClose }: { a: PublicAppointment; onClose: () => void }) {
+function DoneStep({ a: booked, onClose }: { a: PublicAppointment; onClose: () => void }) {
+  const [a, setA] = useState(booked)
+  const manualDeposit = a.depositRequired && a.depositStatus === 'pending' && !a.onlinePayments
   const link = `${location.origin}/cita/${a.token}`
   const msg = `Hola Alma 🤎 Acabo de reservar para el ${formatLongDate(a.startsAt)} a las ${formatTime(a.startsAt)} (${a.services.map(s => s.name).join(' + ')}${a.staffName ? `, con ${a.staffName}` : ''}). Mi nombre es ${a.clientName}. ${link}`
   return (
@@ -802,11 +809,11 @@ function DoneStep({ a, onClose }: { a: PublicAppointment; onClose: () => void })
               con <strong className="text-ink">{a.staffName}</strong>
             </>
           )}
-          . Te confirmamos por
-          WhatsApp.
+          .{a.status === 'confirmed' ? ' ¡Ya está confirmada!' : ' Te confirmamos por WhatsApp.'}
         </p>
       </div>
-      {a.depositRequired && (
+      <OnlinePayCard a={a} onPaid={setA} />
+      {manualDeposit && (
         <div className="w-full rounded-card bg-blush px-5 py-4 text-left text-sm">
           <p className="font-semibold">Para separarla: abono de {formatMoney(a.depositAmount)}</p>
           <div className="mt-3">
@@ -829,7 +836,7 @@ function DoneStep({ a, onClose }: { a: PublicAppointment; onClose: () => void })
           rel="noopener"
           className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 font-semibold text-white"
         >
-          <MessageCircle className="size-5" /> {a.depositRequired ? 'Enviar comprobante a Alma' : 'Avisarle a Alma'}
+          <MessageCircle className="size-5" /> {manualDeposit ? 'Enviar comprobante a Alma' : 'Avisarle a Alma'}
         </a>
         <Button
           variant="secondary"

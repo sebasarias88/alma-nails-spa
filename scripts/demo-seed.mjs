@@ -2,8 +2,9 @@
  * Demo data for the presentation (never for a real client's database).
  *   pnpm demo          → creates local notification keys (first time), wipes the LOCAL database,
  *                        runs the migrations and loads this data.
- *   pnpm demo:remote   → loads the same data into the demo database on Cloudflare (run it once,
- *                        right after creating that database; it does not wipe anything).
+ *   pnpm demo:remote   → applies the migrations on Cloudflare and RELOADS the demo data there: it
+ *                        clears the previous demo data (clients, appointments, money…) so the dates
+ *                        are relative to today again. Team accounts, sessions and push devices stay.
  *
  * Everything is relative to "now", so the demo always looks alive: today's agenda is half done,
  * the last two months have real-looking income, and payroll has commissions and advances.
@@ -72,6 +73,11 @@ const nowIso = new Date(nowMs).toISOString()
 const sql = []
 const out = row => sql.push(row)
 
+// Remote: clear the previous demo data (children first, for the foreign keys). Accounts stay.
+if (REMOTE)
+  for (const t of ['notification_reads', 'notifications', 'appointment_photos', 'appointment_services', 'message_log', 'payments', 'product_sale_items', 'product_movements', 'product_sales', 'waitlist', 'visits', 'staff_payouts', 'expenses', 'other_income', 'supply_movements', 'time_off', 'appointments', 'clients'])
+    out(`DELETE FROM ${t};`)
+
 // ---------------------------------------------------------------- catalog (mirrors migrations/0002)
 
 const services = {
@@ -117,7 +123,7 @@ const users = [
   { id: 'usr-sofia', name: 'Sofía', email: 'sofia@almanails.demo', role: 'artist', staff_id: 'stf-sofia' },
 ]
 const pwHash = hash(DEMO_PASSWORD)
-for (const u of users) out(insert('users', { ...u, password_hash: pwHash, created_at: nowIso }))
+for (const u of users) out(insert('users', { ...u, password_hash: pwHash, created_at: nowIso }).replace('INSERT INTO', 'INSERT OR IGNORE INTO'))
 
 // ---------------------------------------------------------------- clients
 
@@ -193,7 +199,9 @@ function appointment(day, startMin, st, svcId, status, opts = {}) {
   const total = lines.reduce((n, l) => n + l.price, 0)
   const client = opts.client ?? clientFor(st, svcId)
   const aid = id()
-  const online = chance(0.45)
+  // Some upcoming online bookings were paid in full through the payment gateway.
+  const prepaid = !!opts.prepaid
+  const online = prepaid || chance(0.45)
   const createdAt = iso(addDays(day, -1 - Math.floor(rnd() * 6)), 600 + Math.floor(rnd() * 500))
   const a = {
     id: aid,
@@ -208,9 +216,9 @@ function appointment(day, startMin, st, svcId, status, opts = {}) {
     client_note: online && chance(0.3) ? pick(['Quiero un diseño como el de su Instagram', 'Tonos nude por favor', 'Llego 5 minutos tarde', 'Es para un matrimonio']) : null,
     internal_note: opts.note ?? null,
     complimentary: 0,
-    deposit_required: opts.deposit ? 1 : 0,
-    deposit_amount: opts.deposit ? Math.round((total * 0.3) / 1000) * 1000 : null,
-    deposit_status: opts.deposit ? (opts.depositReceived ? 'received' : 'pending') : 'none',
+    deposit_required: opts.deposit || prepaid ? 1 : 0,
+    deposit_amount: prepaid ? total : opts.deposit ? Math.round((total * 0.3) / 1000) * 1000 : null,
+    deposit_status: prepaid ? 'received' : opts.deposit ? (opts.depositReceived ? 'received' : 'pending') : 'none',
     public_token: token(),
     cancel_reason: status === 'cancelled' ? pick(['Se le presentó un viaje', 'Está enferma', 'Cambió de día']) : null,
     cancelled_by: status === 'cancelled' ? pick(['client', 'owner']) : null,
@@ -221,7 +229,25 @@ function appointment(day, startMin, st, svcId, status, opts = {}) {
   }
   out(insert('appointments', a))
   lines.forEach((l, i) => out(insert('appointment_services', { appointment_id: aid, service_id: l.id, name: l.name, kind: l.kind, price: l.price, duration_min: l.dur, sort: i })))
-  if (a.deposit_status === 'received') out(insert('payments', { id: id(), appointment_id: aid, client_id: client.id, staff_id: st.id, kind: 'deposit', amount: a.deposit_amount, tip: 0, method: 'nequi', note: null, paid_at: createdAt, created_at: createdAt }))
+  if (a.deposit_status === 'received') {
+    const gateway = prepaid || (online && chance(0.6))
+    out(
+      insert('payments', {
+        id: id(),
+        appointment_id: aid,
+        client_id: client.id,
+        staff_id: st.id,
+        kind: 'deposit',
+        amount: a.deposit_amount,
+        tip: 0,
+        method: gateway ? 'online' : 'nequi',
+        reference: gateway ? `ALMA-${randomBytes(3).toString('hex').toUpperCase()}` : null,
+        note: gateway ? `Pago en línea · ${pick(['Nequi', 'Nequi', 'PSE', 'Tarjeta', 'Botón Bancolombia'])}` : null,
+        paid_at: createdAt,
+        created_at: createdAt,
+      }),
+    )
+  }
   if (status === 'completed') {
     const paid = total - (a.deposit_status === 'received' ? a.deposit_amount : 0)
     const tip = chance(0.3) ? pick([5000, 5000, 10000, 3000]) : 0
@@ -262,7 +288,7 @@ for (let offset = -62; offset <= 16; offset++) {
       else if (isToday) status = t + dur <= nowLocalMin ? 'completed' : t <= nowLocalMin ? 'arrived' : chance(0.85) ? 'confirmed' : 'pending'
       else status = chance(0.78) ? 'confirmed' : chance(0.8) ? 'pending' : 'cancelled'
       const dec = day >= '2026-12-15' && day <= '2026-12-31' && offset > 0
-      const { duration } = appointment(day, t, st, svc, status, { deposit: dec && chance(0.6), depositReceived: chance(0.6) })
+      const { duration } = appointment(day, t, st, svc, status, { deposit: dec && chance(0.6), depositReceived: chance(0.6), prepaid: offset >= 0 && status === 'confirmed' && chance(0.15) })
       t += duration + BUFFER
       t = Math.ceil(t / 30) * 30
     }

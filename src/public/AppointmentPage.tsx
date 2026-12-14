@@ -11,6 +11,7 @@ import { Button, cx, ErrorBox, Skeleton } from '@/components/ui'
 import { downloadIcs } from './ics'
 import { track } from './track'
 import { PaymentAccounts } from './PaymentAccounts'
+import { OnlinePayCard } from './OnlinePay'
 
 const statusText: Record<PublicAppointment['status'], { label: string; tone: string }> = {
   pending: { label: 'Por confirmar', tone: 'bg-sand/35' },
@@ -61,7 +62,7 @@ export function AppointmentPage() {
     <DesktopFrame>
       <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-12 lg:min-h-0 lg:w-full lg:px-0 lg:py-0">
         <Link to="/" className="font-display text-2xl font-semibold">
-          Alma Nails Spa <span className="text-clay italic">Estudio</span>
+          Alma <span className="text-clay italic">Nails Spa</span>
         </Link>
         {q.isPending ? (
           <div className="flex flex-col gap-3">
@@ -85,7 +86,7 @@ export function AppointmentPage() {
                 {a.staffName && ` · con ${a.staffName}`}
               </p>
               <p className="font-semibold">{a.complimentary ? 'Obsequio 🎁' : formatMoney(a.expectedTotal)}</p>
-              {a.depositRequired && (
+              {a.depositRequired && !a.onlinePayments && (
                 <div className="mt-2 rounded-2xl bg-blush px-4 py-3 text-sm">
                   <p className="font-semibold">
                     Abono de {formatMoney(a.depositAmount)}: {a.depositStatus === 'received' ? 'recibido ✓' : 'pendiente'}
@@ -101,6 +102,7 @@ export function AppointmentPage() {
               <p className="mt-2 text-sm text-muted">{a.business.address ? `${a.business.address}, ${a.business.city}` : a.business.city}</p>
             </section>
 
+            <OnlinePayCard a={a} onPaid={next => qc.setQueryData(['public-appointment', token], next)} />
             {['pending', 'confirmed'].includes(a.status) && (
               <div className="flex flex-col gap-2">
                 <a

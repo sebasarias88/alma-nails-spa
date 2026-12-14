@@ -137,6 +137,7 @@ export async function loadAppointments(db: D1Database, where: string, binds: unk
     .prepare(
       `SELECT a.*, c.name AS client_name, c.phone AS client_phone, st.name AS staff_name, st.color AS staff_color,
         (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.appointment_id = a.id) AS paid,
+        (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.appointment_id = a.id AND p.method = 'online') AS paid_online,
         (SELECT COUNT(*) FROM appointment_photos ph WHERE ph.appointment_id = a.id AND ph.kind = 'reference') AS reference_photos
        FROM appointments a JOIN clients c ON c.id = a.client_id LEFT JOIN staff st ON st.id = a.staff_id
        WHERE ${where} ORDER BY ${order} LIMIT 500`,
@@ -179,6 +180,7 @@ export async function loadAppointments(db: D1Database, where: string, binds: unk
     complimentary: !!r.complimentary,
     publicToken: r.public_token as string,
     paid: (r.paid as number) ?? 0,
+    paidOnline: (r.paid_online as number) ?? 0,
     services: lines.results
       .filter(l => l.appointment_id === r.id)
       .map(
