@@ -17,6 +17,7 @@ Vite + React 19 + TypeScript + TanStack Router/Query + Tailwind 4 · Cloudflare 
 - **WhatsApp:** solo enlaces `wa.me` con el mensaje prellenado. Nunca la API de Meta, bots ni librerías no oficiales.
 - `scripts/demo-seed.mjs` y `worker/demo.ts` son solo para el demo (`DEMO_MODE=1` en `.dev.vars`). No usarlos en producción.
 - Mobile-first, correcto también en escritorio. Estados de carga en cada botón que haga peticiones, esqueletos en las listas, sin `<select>` nativo, sin código muerto.
+- Animaciones con Motion, siempre desde `src/components/motion.tsx` (ver "Movimiento" en `DESIGN.md`): nada aparece ni desaparece de golpe.
 - Fechas: guardar en UTC ISO y mostrar en America/Bogota. Dinero: enteros en pesos.
 - D1 permite máximo 100 variables por consulta: los `IN (...)` grandes van por partes.
 - Explicar el porqué de los cambios de seguridad e infraestructura: Sebastián está aprendiendo.

@@ -7,6 +7,7 @@ import '@fontsource-variable/jost'
 import '@fontsource/pinyon-script'
 import './styles.css'
 import { ApiError } from './lib/api'
+import { MotionProvider } from './components/motion'
 import { ToastProvider } from './components/toast'
 import { router } from './router'
 
@@ -24,9 +25,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
+      <MotionProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </MotionProvider>
     </QueryClientProvider>
   </StrictMode>,
 )
