@@ -6,7 +6,7 @@ import { addDays, startOfWeek, todayLocal } from '@shared/time'
 import type { ClientListItem, PaymentMethod, Product, ProductMovement, ProductSale } from '@shared/types'
 import { api } from '@/lib/api'
 import { useAction, useProducts, useRole, useSales, useBootstrap } from '@/lib/queries'
-import { Button, Card, cx, EmptyState, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, Sheet, Skeleton, SkeletonList, TextArea, TextInput } from '@/components/ui'
+import { Amount, Button, Card, cx, EmptyState, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, Sheet, Skeleton, SkeletonList, TextArea, TextInput } from '@/components/ui'
 import { ClientPicker } from './pickers'
 import { methodLabel } from './status'
 import { SuppliesPanel } from './SuppliesPage'
@@ -223,7 +223,7 @@ function ProductsPanel() {
         {isOwner && (
           <Card className="col-span-2 sm:col-span-1">
             <p className="text-sm text-muted">Valor en bodega (costo)</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(value)}</p>
+            <Amount value={formatMoney(value)} className="mt-1 leading-8 font-semibold" />
           </Card>
         )}
       </div>

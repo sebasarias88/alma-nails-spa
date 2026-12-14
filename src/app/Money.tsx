@@ -6,7 +6,7 @@ import { addDays, monthDays, startOfWeek, todayLocal } from '@shared/time'
 import type { ExpenseCategory, OtherIncomeCategory, PaymentMethod } from '@shared/types'
 import { api } from '@/lib/api'
 import { useAction, useBootstrap, useMoney } from '@/lib/queries'
-import { Button, Card, cx, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, Sheet, Skeleton, Spinner, TextArea, TextInput } from '@/components/ui'
+import { Amount, Button, Card, cx, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, Sheet, Skeleton, Spinner, TextArea, TextInput } from '@/components/ui'
 import { methodLabel, methodOptions } from './status'
 
 type Period = 'day' | 'week' | 'month' | 'year'
@@ -91,11 +91,11 @@ export function Money() {
         <div className={cx('flex flex-col gap-5 transition-opacity', isFetching && 'opacity-60')} aria-busy={isFetching || undefined}>
           <Card className="flex flex-col gap-3 !bg-cocoa !p-6 text-white ring-0">
             <p className="text-sm text-white/80">Ganancia del negocio · después de pagarle al equipo</p>
-            <p className="font-display text-5xl font-semibold tabular-nums">{formatMoney(data.netProfit)}</p>
+            <Amount value={formatMoney(data.netProfit)} max={3} className="font-display leading-tight font-semibold" />
             <div className="grid grid-cols-3 gap-3 text-sm">
               <p>
                 <span className="block text-white/70">Entró</span>
-                <span className="text-lg font-semibold tabular-nums">{formatMoney(data.income + data.tips + data.otherIncome + data.productSales)}</span>
+                <Amount value={formatMoney(data.income + data.tips + data.otherIncome + data.productSales)} max={1.125} className="leading-7 font-semibold" />
                 <span className="block text-xs text-white/70">
                   Servicios {formatMoney(data.income + data.tips)}
                   {data.productSales > 0 && ` · Productos ${formatMoney(data.productSales)}`}
@@ -104,11 +104,11 @@ export function Money() {
               </p>
               <p>
                 <span className="block text-white/70">Gastos</span>
-                <span className="text-lg font-semibold tabular-nums">{formatMoney(data.expenses)}</span>
+                <Amount value={formatMoney(data.expenses)} max={1.125} className="leading-7 font-semibold" />
               </p>
               <p>
                 <span className="block text-white/70">Equipo</span>
-                <span className="text-lg font-semibold tabular-nums">{formatMoney(data.teamCost)}</span>
+                <Amount value={formatMoney(data.teamCost)} max={1.125} className="leading-7 font-semibold" />
                 <Link to="/app/mas/nomina" className="block text-xs text-white/80 underline">
                   Ver nómina
                 </Link>
@@ -140,11 +140,11 @@ export function Money() {
           )}
 
           {data.productSales > 0 && (
-            <Link to="/app/inventario" className="flex items-center justify-between gap-3 rounded-card bg-surface px-4 py-3 text-sm ring-1 ring-nude/60 hover:ring-clay/40">
+            <Link to="/app/inventario" className="flex flex-col gap-1 rounded-card bg-surface px-4 py-3 text-sm ring-1 ring-nude/60 hover:ring-clay/40 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <span>
                 🛍️ <strong>Productos vendidos: {formatMoney(data.productSales)}</strong> en {data.productSaleList.length} ventas
               </span>
-              <span className="shrink-0 text-muted">costo {formatMoney(data.productCost)} · ganancia {formatMoney(data.productSales - data.productCost)}</span>
+              <span className="text-muted sm:shrink-0">costo {formatMoney(data.productCost)} · ganancia {formatMoney(data.productSales - data.productCost)}</span>
             </Link>
           )}
 
@@ -168,7 +168,7 @@ export function Money() {
               <p className="text-xs text-muted">citas</p>
             </Card>
             <Card className="!p-3 text-center">
-              <p className="text-xl font-semibold">{formatMoney(data.tips)}</p>
+              <Amount value={formatMoney(data.tips)} max={1.25} className="leading-7 font-semibold" />
               <p className="text-xs text-muted">propinas</p>
             </Card>
             <Card className="!p-3 text-center">

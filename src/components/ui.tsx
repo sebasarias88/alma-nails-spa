@@ -366,6 +366,24 @@ export function Picker<T extends string>({
   )
 }
 
+// ---------------------------------------------------------------- figures
+
+/**
+ * A money amount or number in a card: at its normal size when it fits, and smaller when the card
+ * is narrow (3 cards in a row on a small phone), so it never spills out of the card.
+ * The card measures its own width (CSS container query) and the font follows the number of characters.
+ */
+export function Amount({ value, max = 1.5, className }: { value: string; /** Normal size in rem. */ max?: number; className?: string }) {
+  const width = (value.length * 0.62).toFixed(2) // a digit is ~0.6 of the font size wide
+  return (
+    <span className="@container block min-w-0">
+      <span className={cx('block whitespace-nowrap tabular-nums', className)} style={{ fontSize: `min(${max}rem, calc(100cqi / ${width}))` }}>
+        {value}
+      </span>
+    </span>
+  )
+}
+
 // ---------------------------------------------------------------- loading & empty
 
 export function Skeleton({ className }: { className?: string }) {

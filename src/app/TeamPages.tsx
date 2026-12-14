@@ -5,7 +5,7 @@ import { addMonths, monthDays, todayLocal } from '@shared/time'
 import type { PaymentMethod, PayMode, PayoutKind, PayrollRow, Role, Staff, StaffPayout } from '@shared/types'
 import { api } from '@/lib/api'
 import { useAction, useBootstrap, useEarnings, usePayroll, useStaff } from '@/lib/queries'
-import { Button, Card, cx, EmptyState, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, Sheet, Skeleton, SkeletonList, TextArea, TextInput, Toggle } from '@/components/ui'
+import { Amount, Button, Card, cx, EmptyState, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, Sheet, Skeleton, SkeletonList, TextArea, TextInput, Toggle } from '@/components/ui'
 import { SubPage } from './More'
 import { StaffAvatar } from './pickers'
 import { methodOptions } from './status'
@@ -337,23 +337,23 @@ export function PayrollPage() {
           <div className="grid grid-cols-2 gap-3 lg:max-w-4xl lg:grid-cols-3">
             <Card>
               <p className="text-sm text-muted">Entró al spa</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(q.data.totals.revenue)}</p>
+              <Amount value={formatMoney(q.data.totals.revenue)} className="mt-1 leading-8 font-semibold" />
               <p className="text-xs text-muted">Servicios + productos</p>
             </Card>
             <Card>
               <p className="text-sm text-muted">Ganó el equipo</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(q.data.totals.teamCost)}</p>
+              <Amount value={formatMoney(q.data.totals.teamCost)} className="mt-1 leading-8 font-semibold" />
               <p className="text-xs text-muted">{q.data.totals.revenue ? `${Math.round((q.data.totals.teamCost / q.data.totals.revenue) * 100)}% de lo que entró` : ' '}</p>
             </Card>
             <Card className="col-span-2 !bg-cocoa text-white !ring-0 lg:col-span-1">
               <p className="text-sm text-white/75">Falta por pagar</p>
-              <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{formatMoney(q.data.totals.due)}</p>
+              <Amount value={formatMoney(q.data.totals.due)} max={1.875} className="mt-1 font-display leading-9 font-semibold" />
             </Card>
           </div>
 
-          <ul className="grid gap-4 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {q.data.rows.map(r => (
-              <li key={r.staffId}>
+              <li key={r.staffId} className="min-w-0">
                 <PayrollCard row={r} onPayout={kind => setPayout({ row: r, kind })} />
               </li>
             ))}
@@ -378,11 +378,11 @@ function Line({ label, value, strong, minus, hint }: { label: string; value: num
   if (!value && !strong) return null
   return (
     <div className={cx('flex items-baseline justify-between gap-3 py-1', strong && 'font-semibold')}>
-      <span className={cx(!strong && 'text-ink/80')}>
+      <span className={cx('min-w-0', !strong && 'text-ink/80')}>
         {label}
         {hint && <span className="ml-1 text-xs text-muted">{hint}</span>}
       </span>
-      <span className={cx('tabular-nums', minus && 'text-danger')}>
+      <span className={cx('shrink-0 tabular-nums', minus && 'text-danger')}>
         {minus ? '− ' : ''}
         {formatMoney(value)}
       </span>
@@ -396,13 +396,13 @@ function PayrollCard({ row: r, onPayout }: { row: PayrollRow; onPayout?: (kind: 
       <div className="flex items-center gap-3">
         <StaffAvatar staff={{ name: r.name, color: r.color, photoKey: null }} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-tight font-semibold">{r.name}</p>
+          <p className="truncate font-display text-2xl leading-tight font-semibold">{r.name}</p>
           <p className="text-sm text-muted">
             {roleLabel[r.role]} · {payLabel[r.payMode]}
             {r.appointments > 0 && ` · ${r.appointments} citas`}
           </p>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <p className="text-xs text-muted">Por pagar</p>
           <p className={cx('font-display text-2xl font-semibold tabular-nums', r.due <= 0 && 'text-sage')}>{r.due <= 0 ? 'Al día' : formatMoney(r.due)}</p>
         </div>
