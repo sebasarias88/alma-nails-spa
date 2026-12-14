@@ -11,7 +11,7 @@ import { Button, cx, ErrorBox, Field, Skeleton, TextArea, TextInput } from '@/co
 import { downloadIcs } from './ics'
 import { photoSrcSet, photoUrl } from '@shared/media'
 import { observeSections, track } from './track'
-import { DesktopNav, Hero, MobileNav, ServicesSection, SpaceSection, TeamSection, VisitSection } from './sections'
+import { DesktopNav, FloatingWhatsApp, Hero, MobileNav, ServicesSection, SpaceSection, TeamSection, VisitSection } from './sections'
 import { AlmaLogo, AlmaMark } from '@/components/brand'
 import { formatPhone } from '@shared/phone'
 import { BirthdayField, completeBirthday } from '@/components/BirthdayField'
@@ -142,6 +142,7 @@ export function Home() {
         </div>
       </footer>
 
+      <FloatingWhatsApp catalog={c} hidden={!!booking} />
       <AnimatePresence>{booking && c && <BookingFlow key="booking" catalog={c} initial={booking.ids} initialStaff={booking.staffId} onClose={() => setBooking(null)} />}</AnimatePresence>
     </div>
   )
