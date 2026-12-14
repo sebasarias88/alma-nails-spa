@@ -19,6 +19,7 @@ import { PaymentAccounts } from './PaymentAccounts'
 import { Turnstile } from './Turnstile'
 import { WaitlistSheet } from './WaitlistSheet'
 import { OnlinePayCard } from './OnlinePay'
+import { AnimatePresence, duration, ease, easeIn, m, Pop, Reveal, Swap } from '@/components/motion'
 
 const useCatalog = () => useQuery({ queryKey: ['public-catalog'], queryFn: () => api<PublicCatalog>('public/catalog'), staleTime: 60_000 })
 
@@ -67,12 +68,12 @@ export function Home() {
         {c && <VisitSection catalog={c} />}
 
         {c?.policies && (
-          <section aria-labelledby="policies-title" className="reveal rounded-[2rem] bg-blush/70 p-6 md:p-10 lg:hidden">
+          <Reveal aria-labelledby="policies-title" className="rounded-[2rem] bg-blush/70 p-6 md:p-10 lg:hidden">
             <h2 id="policies-title" className="font-display text-3xl font-medium">
               Antes de tu cita
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed whitespace-pre-line md:text-base">{c.policies}</p>
-          </section>
+          </Reveal>
         )}
       </main>
 
@@ -141,7 +142,7 @@ export function Home() {
         </div>
       </footer>
 
-      {booking && c && <BookingFlow catalog={c} initial={booking.ids} initialStaff={booking.staffId} onClose={() => setBooking(null)} />}
+      <AnimatePresence>{booking && c && <BookingFlow key="booking" catalog={c} initial={booking.ids} initialStaff={booking.staffId} onClose={() => setBooking(null)} />}</AnimatePresence>
     </div>
   )
 }
@@ -165,7 +166,7 @@ function Gallery({ items: gallery, onBook, instagram }: { items: GalleryItem[]; 
     return () => removeEventListener('keydown', onKey)
   }, [open, gallery.length])
   return (
-    <section id="trabajos" aria-labelledby="gallery-title" data-track="trabajos" className="reveal scroll-mt-24">
+    <Reveal id="trabajos" aria-labelledby="gallery-title" data-track="trabajos" className="scroll-mt-24">
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="font-script text-3xl text-caramel">Hecho en Alma</p>
@@ -214,8 +215,13 @@ function Gallery({ items: gallery, onBook, instagram }: { items: GalleryItem[]; 
           </li>
         )}
       </ul>
+      <AnimatePresence>
       {photo && (
-        <div
+        <m.div
+          key="lightbox"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: duration.fast } }}
           role="dialog"
           aria-modal
           aria-label={photo.caption ?? 'Foto'}
@@ -236,7 +242,17 @@ function Gallery({ items: gallery, onBook, instagram }: { items: GalleryItem[]; 
             >
               <ChevronLeft className="size-6" />
             </button>
-            <img src={photoUrl(photo.key, 'full')} alt={photo.caption ?? 'Trabajo de Alma Nails Spa'} className="max-h-full max-w-full rounded-card object-contain" />
+            <AnimatePresence mode="popLayout" initial={false}>
+              <m.img
+                key={photo.id}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98, transition: { duration: duration.fast } }}
+                src={photoUrl(photo.key, 'full')}
+                alt={photo.caption ?? 'Trabajo de Alma Nails Spa'}
+                className="max-h-full max-w-full rounded-card object-contain"
+              />
+            </AnimatePresence>
             <button
               type="button"
               aria-label="Siguiente"
@@ -260,9 +276,10 @@ function Gallery({ items: gallery, onBook, instagram }: { items: GalleryItem[]; 
               Quiero algo así
             </Button>
           </div>
-        </div>
+        </m.div>
       )}
-    </section>
+      </AnimatePresence>
+    </Reveal>
   )
 }
 
@@ -292,8 +309,21 @@ function BookingFlow({ catalog, initial, initialStaff, onClose }: { catalog: Pub
   const back = () => (idx > 0 ? setStep(steps[idx - 1]) : onClose())
 
   return (
-    <div role="dialog" aria-modal aria-label="Reservar cita" className="fixed inset-0 z-50 flex flex-col bg-cream lg:items-center lg:justify-center lg:bg-ink/45 lg:p-8 lg:backdrop-blur-sm">
-      <div className="flex min-h-0 flex-1 flex-col lg:h-[min(52rem,100%)] lg:w-full lg:max-w-5xl lg:flex-none lg:flex-row lg:overflow-hidden lg:rounded-[2rem] lg:bg-cream lg:shadow-2xl">
+    <m.div
+      role="dialog"
+      aria-modal
+      aria-label="Reservar cita"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.2, ease: easeIn } }}
+      className="fixed inset-0 z-50 flex flex-col bg-cream lg:items-center lg:justify-center lg:bg-ink/45 lg:p-8 lg:backdrop-blur-sm"
+    >
+      <m.div
+        initial={{ y: 28, scale: 0.985 }}
+        animate={{ y: 0, scale: 1, transition: { duration: 0.4, ease } }}
+        exit={{ y: 20, scale: 0.99, transition: { duration: 0.2, ease: easeIn } }}
+        className="flex min-h-0 flex-1 flex-col lg:h-[min(52rem,100%)] lg:w-full lg:max-w-5xl lg:flex-none lg:flex-row lg:overflow-hidden lg:rounded-[2rem] lg:bg-cream lg:shadow-2xl"
+      >
         {/* Desktop: the booking so far, always in view */}
         <aside className="hidden w-80 shrink-0 flex-col bg-blush/60 p-8 lg:flex" aria-label="Tu cita">
           <AlmaLogo stacked className="h-24 w-auto self-start text-clay" />
@@ -359,12 +389,14 @@ function BookingFlow({ catalog, initial, initialStaff, onClose }: { catalog: Pub
           {step !== 'done' && (
             <div className="mx-auto flex w-full max-w-xl gap-1.5 px-5 pb-3" aria-hidden>
               {steps.map((s, i) => (
-                <span key={s} className={cx('h-1 flex-1 rounded-full', i <= idx ? 'bg-clay' : 'bg-nude')} />
+                <span key={s} className="h-1 flex-1 overflow-hidden rounded-full bg-nude">
+                  <m.span className="block h-full origin-left rounded-full bg-clay" initial={false} animate={{ scaleX: i <= idx ? 1 : 0 }} transition={{ duration: 0.35, ease }} />
+                </span>
               ))}
             </div>
           )}
           <div className="flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-xl px-5 pt-2 pb-36">
+            <Swap id={step} order={step === 'done' ? steps.length : idx} className="mx-auto w-full max-w-xl px-5 pt-2 pb-36">
               {step === 'services' && <ServicesStep catalog={catalog} ids={ids} setIds={setIds} />}
               {step === 'staff' && (
                 <StaffStep
@@ -400,7 +432,7 @@ function BookingFlow({ catalog, initial, initialStaff, onClose }: { catalog: Pub
                 />
               )}
               {step === 'done' && result && <DoneStep a={result} onClose={onClose} />}
-            </div>
+            </Swap>
           </div>
           {step === 'services' && (
             <footer className="fixed inset-x-0 bottom-0 lg:absolute border-t border-nude/70 bg-cream/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
@@ -422,8 +454,8 @@ function BookingFlow({ catalog, initial, initialStaff, onClose }: { catalog: Pub
             </footer>
           )}
         </div>
-      </div>
-    </div>
+      </m.div>
+    </m.div>
   )
 }
 
@@ -796,9 +828,9 @@ function DoneStep({ a: booked, onClose }: { a: PublicAppointment; onClose: () =>
   const msg = `Hola Alma 🤎 Acabo de reservar para el ${formatLongDate(a.startsAt)} a las ${formatTime(a.startsAt)} (${a.services.map(s => s.name).join(' + ')}${a.staffName ? `, con ${a.staffName}` : ''}). Mi nombre es ${a.clientName}. ${link}`
   return (
     <div className="flex flex-col items-center gap-5 pt-8 text-center">
-      <span className="grid size-16 place-items-center rounded-full bg-clay text-white">
+      <Pop className="grid size-16 place-items-center rounded-full bg-clay text-white">
         <Check className="size-8" />
-      </span>
+      </Pop>
       <div>
         <h2 className="font-display text-4xl font-semibold">¡Listo, {a.clientName}!</h2>
         <p className="mt-2 text-muted">

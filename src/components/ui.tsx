@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Search, X } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { searchKey } from '@shared/phone'
+import { AnimatePresence, duration, ease, easeIn, m, spring, useDragControls } from './motion'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 export { cx }
@@ -135,15 +136,16 @@ export function Toggle({ checked, onChange, label, description, loading, disable
         onClick={() => onChange(!checked)}
         className={cx('relative h-8 w-13 shrink-0 rounded-full transition-colors', checked ? 'bg-clay' : 'bg-nude', disabled && !loading && 'opacity-50')}
       >
-        <span className={cx('absolute top-1 grid size-6 place-items-center rounded-full bg-white shadow transition-[left]', checked ? 'left-6' : 'left-1')}>
+        <m.span className="absolute top-1 left-1 grid size-6 place-items-center rounded-full bg-white shadow" initial={false} animate={{ x: checked ? 20 : 0 }} transition={spring}>
           {loading && <Spinner className="size-3.5 text-clay" />}
-        </span>
+        </m.span>
       </button>
     </div>
   )
 }
 
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) {
+  const pill = useId() // each Segmented has its own sliding pill
   return (
     <div role="radiogroup" aria-label={label} className="flex rounded-full bg-blush p-1">
       {options.map(o => (
@@ -153,9 +155,10 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cx('h-9 flex-1 rounded-full px-3 text-sm font-semibold transition-colors', value === o.value ? 'bg-surface text-clay shadow-sm' : 'text-muted')}
+          className={cx('relative h-9 flex-1 rounded-full px-3 text-sm font-semibold transition-colors', value === o.value ? 'text-clay' : 'text-muted')}
         >
-          {o.label}
+          {value === o.value && <m.span layoutId={pill} className="absolute inset-0 rounded-full bg-surface shadow-sm" transition={spring} aria-hidden />}
+          <span className="relative">{o.label}</span>
         </button>
       ))}
     </div>
@@ -164,43 +167,86 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 
 // ---------------------------------------------------------------- sheet (bottom sheet on phone, side panel on desktop)
 
+/** Tracks a CSS media query (e.g. desktop vs phone layout). */
+export function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    cb => {
+      const mq = matchMedia(query)
+      mq.addEventListener('change', cb)
+      return () => mq.removeEventListener('change', cb)
+    },
+    () => matchMedia(query).matches,
+    () => false,
+  )
+}
+
+/**
+ * Bottom sheet on the phone (slides up, drag it down to close) and side panel on desktop (slides in
+ * from the right). It is a native <dialog>: focus stays inside and Esc closes it. On close the
+ * dialog waits for the exit animation before it really closes.
+ */
 export function Sheet({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const openRef = useRef(open)
+  openRef.current = open
+  // While it slides out, keep showing what it had: the parent usually clears its data on close.
+  const shown = useRef({ title, children, footer })
+  if (open) shown.current = { title, children, footer }
+  const desktop = useMediaQuery('(min-width: 48rem)')
+  const drag = useDragControls()
   useEffect(() => {
     const d = ref.current
-    if (!d) return
-    if (open && !d.open) d.showModal()
-    if (!open && d.open) d.close()
+    if (open && d && !d.open) d.showModal()
   }, [open])
+  const hidden = desktop ? { x: '100%' } : { y: '100%' }
   return (
     <dialog
       ref={ref}
-      aria-label={title}
+      aria-label={shown.current.title}
       onCancel={e => {
         e.preventDefault()
         onClose()
       }}
-      onClick={e => {
-        if (e.target === ref.current) onClose()
-      }}
-      className={cx(
-        'sheet m-0 mt-auto max-h-[92dvh] w-full max-w-none bg-transparent p-0 backdrop:bg-ink/35 md:mt-0 md:mr-0 md:ml-auto md:h-dvh md:max-h-none',
-        wide ? 'md:w-[34rem]' : 'md:w-[28rem]',
-      )}
+      className="sheet fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
     >
-      {open && (
-        <div className="flex max-h-[92dvh] flex-col rounded-t-[1.75rem] bg-cream md:h-dvh md:max-h-none md:rounded-none md:rounded-l-[1.75rem]">
-          <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-nude md:hidden" aria-hidden />
-          <header className="flex items-center justify-between gap-3 px-5 pt-3 pb-2">
-            <h2 className="font-display text-2xl leading-tight font-semibold">{title}</h2>
-            <IconButton label="Cerrar" onClick={onClose}>
-              <X className="size-5" />
-            </IconButton>
-          </header>
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
-          {footer && <footer className="border-t border-nude/70 bg-cream px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</footer>}
-        </div>
-      )}
+      <AnimatePresence onExitComplete={() => !openRef.current && ref.current?.close()}>
+        {open && (
+          <m.div key="backdrop" aria-hidden className="absolute inset-0 bg-ink/35" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: duration.fast } }} onClick={onClose} />
+        )}
+        {open && (
+          <m.div
+            key="panel"
+            className={cx(
+              'absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-[1.75rem] bg-cream shadow-2xl md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:rounded-none md:rounded-l-[1.75rem]',
+              wide ? 'md:w-[34rem]' : 'md:w-[28rem]',
+            )}
+            initial={hidden}
+            animate={{ x: 0, y: 0, transition: { duration: 0.34, ease } }}
+            exit={{ ...hidden, transition: { duration: 0.22, ease: easeIn } }}
+            // Phone: drag down from the handle or the title to close.
+            drag={desktop ? false : 'y'}
+            dragListener={false}
+            dragControls={drag}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.7 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 110 || info.velocity.y > 650) onClose()
+            }}
+          >
+            <div className="touch-none select-none" onPointerDown={e => !desktop && drag.start(e)}>
+              <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-nude md:hidden" aria-hidden />
+              <header className="flex items-center justify-between gap-3 px-5 pt-3 pb-2">
+                <h2 className="font-display text-2xl leading-tight font-semibold">{shown.current.title}</h2>
+                <IconButton label="Cerrar" onClick={onClose} onPointerDown={e => e.stopPropagation()}>
+                  <X className="size-5" />
+                </IconButton>
+              </header>
+            </div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{shown.current.children}</div>
+            {shown.current.footer && <footer className="border-t border-nude/70 bg-cream px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{shown.current.footer}</footer>}
+          </m.div>
+        )}
+      </AnimatePresence>
     </dialog>
   )
 }

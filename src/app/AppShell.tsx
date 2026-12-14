@@ -5,6 +5,7 @@ import { formatShortDate, formatTime } from '@shared/format'
 import type { Role } from '@shared/types'
 import { api } from '@/lib/api'
 import { AlmaLogo } from '@/components/brand'
+import { AnimatePresence, m, PageIn, spring, Stagger, StaggerItem } from '@/components/motion'
 import { useToast } from '@/components/toast'
 import { cx, EmptyState, Sheet, Spinner } from '@/components/ui'
 import { setBadge } from '@/lib/push'
@@ -99,8 +100,11 @@ function SignedIn({ demo }: { demo: boolean }) {
               {nav
                 .filter(n => n.to !== '/app/mas')
                 .map(n => (
-                  <Link key={n.to} to={n.to} className={cx('flex h-10 items-center gap-3 rounded-full px-4 font-medium', isActive(n.to, n.exact) ? 'bg-blush text-clay' : 'text-ink hover:bg-blush/60')}>
-                    <n.icon className="size-5" /> {n.label}
+                  <Link key={n.to} to={n.to} className={cx('relative flex h-10 items-center rounded-full px-4 font-medium', isActive(n.to, n.exact) ? 'text-clay' : 'text-ink hover:bg-blush/60')}>
+                    {isActive(n.to, n.exact) && <ActivePill />}
+                    <span className="relative flex items-center gap-3">
+                      <n.icon className="size-5" /> {n.label}
+                    </span>
                   </Link>
                 ))}
               <button type="button" onClick={() => setBellOpen(true)} className="flex h-10 items-center gap-3 rounded-full px-4 font-medium text-ink hover:bg-blush/60">
@@ -111,8 +115,11 @@ function SignedIn({ demo }: { demo: boolean }) {
               <nav key={g.label} aria-label={g.label} className="mt-4 flex flex-col gap-0.5">
                 <p className="px-4 pb-1 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">{g.label}</p>
                 {g.items.map(i => (
-                  <Link key={i.to} to={i.to} className={cx('flex h-9 items-center gap-3 rounded-full px-4 text-sm', isActive(i.to) ? 'bg-blush font-semibold text-clay' : 'text-ink/85 hover:bg-blush/60')}>
-                    <i.icon className="size-4 shrink-0" /> <span className="truncate">{i.label}</span>
+                  <Link key={i.to} to={i.to} className={cx('relative flex h-9 items-center rounded-full px-4 text-sm', isActive(i.to) ? 'font-semibold text-clay' : 'text-ink/85 hover:bg-blush/60')}>
+                    {isActive(i.to) && <ActivePill />}
+                    <span className="relative flex min-w-0 items-center gap-3">
+                      <i.icon className="size-4 shrink-0" /> <span className="truncate">{i.label}</span>
+                    </span>
                   </Link>
                 ))}
               </nav>
@@ -142,19 +149,24 @@ function SignedIn({ demo }: { demo: boolean }) {
         </header>
 
         <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-32 md:px-8 md:pt-8 md:pb-12 lg:max-w-none lg:px-10 lg:pt-10 xl:px-14">
-          <Outlet />
+          <PageIn id={pathname}>
+            <Outlet />
+          </PageIn>
         </main>
 
         {isManager && (
-          <button
+          <m.button
             type="button"
             onClick={() => setPreset({})}
             aria-label="Nueva cita"
             disabled={!bootstrap.data}
-            className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-clay text-white shadow-lg shadow-clay/25 active:scale-95 md:hidden"
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1, transition: { ...spring, delay: 0.25 } }}
+            whileTap={{ scale: 0.9 }}
+            className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-clay text-white shadow-lg shadow-clay/25 md:hidden"
           >
             <Plus className="size-7" />
-          </button>
+          </m.button>
         )}
         <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-nude/70 bg-cream/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
           <ul className="mx-auto flex max-w-md">
@@ -162,8 +174,11 @@ function SignedIn({ demo }: { demo: boolean }) {
               const active = isActive(n.to, n.exact)
               return (
                 <li key={n.to} className="flex-1">
-                  <Link to={n.to} aria-current={active ? 'page' : undefined} className={cx('flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', active ? 'text-clay' : 'text-muted')}>
-                    <n.icon className={cx('size-6', active && 'stroke-[2.4]')} />
+                  <Link to={n.to} aria-current={active ? 'page' : undefined} className={cx('flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors', active ? 'text-clay' : 'text-muted')}>
+                    <span className="relative grid h-7 w-14 place-items-center">
+                      {active && <m.span layoutId="tab-active" className="absolute inset-0 rounded-full bg-blush" transition={spring} aria-hidden />}
+                      <n.icon className={cx('relative size-6', active && 'stroke-[2.4]')} />
+                    </span>
                     {n.label}
                   </Link>
                 </li>
@@ -179,15 +194,30 @@ function SignedIn({ demo }: { demo: boolean }) {
   )
 }
 
+/** Highlight of the current page in the sidebar: it slides from the old item to the new one. */
+function ActivePill() {
+  return <m.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-blush" transition={spring} aria-hidden />
+}
+
 function BellIcon() {
   const n = useNotifications()
   const unread = n.data?.unread ?? 0
   return (
     <span className="relative">
       <Bell className="size-5" />
-      {unread > 0 && (
-        <span className="absolute -top-1.5 -right-2 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-clay px-1 text-[10px] leading-none font-bold text-white ring-2 ring-cream">{unread > 9 ? '9+' : unread}</span>
-      )}
+      <AnimatePresence>
+        {unread > 0 && (
+          <m.span
+            key="badge"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1, transition: spring }}
+            exit={{ scale: 0, transition: { duration: 0.15 } }}
+            className="absolute -top-1.5 -right-2 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-clay px-1 text-[10px] leading-none font-bold text-white ring-2 ring-cream"
+          >
+            {unread > 9 ? '9+' : unread}
+          </m.span>
+        )}
+      </AnimatePresence>
     </span>
   )
 }
@@ -220,9 +250,9 @@ function NotificationCenter({ open, onClose }: { open: boolean; onClose: () => v
       ) : !n.data?.items.length ? (
         <EmptyState title="Sin avisos todavía">Aquí llegan las nuevas reservas, cancelaciones y alertas de inventario.</EmptyState>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <Stagger as="ul" className="flex flex-col gap-2">
           {n.data.items.map(i => (
-            <li key={i.id}>
+            <StaggerItem as="li" key={i.id}>
               <button
                 type="button"
                 onClick={() => {
@@ -242,9 +272,9 @@ function NotificationCenter({ open, onClose }: { open: boolean; onClose: () => v
                   <span className="mt-0.5 block text-sm text-ink/80">{i.body}</span>
                 </span>
               </button>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       )}
     </Sheet>
   )
