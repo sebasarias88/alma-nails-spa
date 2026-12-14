@@ -18,14 +18,14 @@
 		{
 			"binding": "DB",
 			"database_name": "alma-nails-spa",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "411a89e4-6976-4f07-ad94-046ae2578226",
 			"migrations_dir": "migrations",
 		},
 	],
 	// Photos (gallery, results of each appointment). Workers KV: free and no card needed.
-	"kv_namespaces": [{ "binding": "MEDIA_KV", "id": "00000000000000000000000000000000" }],
+	"kv_namespaces": [{ "binding": "MEDIA_KV", "id": "443f178faf0d4133a634efad0aad0699" }],
 	// Push notifications: 7 a. m. summary, 10 a. m. / 2 p. m. pending reservations, 6 p. m. tomorrow's reminders (Colombia = UTC-5).
 	"triggers": { "crons": ["0 12,15,19,23 * * *"] },
 	// Web Push public key. Locally it comes from .dev.vars (created by `pnpm demo`).
-	"vars": { "VAPID_PUBLIC_KEY": "" },
+	"vars": { "VAPID_PUBLIC_KEY": "BLY570NeHvcFAtGCEttdvim-TCBJzniZ0TNqyxKNnfKYT4vI0B3F7NPH-qoXtl5e_BoShxEnI1xB5Uh-vVNEI7o" },
 }
