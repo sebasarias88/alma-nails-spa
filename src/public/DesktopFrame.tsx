@@ -12,7 +12,7 @@ export function DesktopFrame({ children }: { children: ReactNode }) {
           <img src="/images/studio-1600.webp" alt="" className="size-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-clay-dark/80 via-clay-dark/10 to-transparent" />
           <p className="absolute bottom-12 left-12 font-display text-6xl leading-none font-semibold text-white">
-            Alma Nails Spa <span className="block font-medium text-blush italic">Estudio</span>
+            Alma <span className="block font-medium text-blush italic">Nails Spa</span>
           </p>
         </div>
       </aside>

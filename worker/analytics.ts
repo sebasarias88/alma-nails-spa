@@ -12,7 +12,7 @@ import { fail, now, readBody } from './lib'
  * The team's own visits (signed-in browser) are not counted.
  */
 
-const EVENTS = ['page_view', 'section', 'booking_open', 'booking_services', 'booking_day', 'booking_time', 'booking_done', 'whatsapp', 'gallery_open', 'directions', 'waitlist_join']
+const EVENTS = ['page_view', 'section', 'booking_open', 'booking_services', 'booking_day', 'booking_time', 'booking_done', 'whatsapp', 'gallery_open', 'directions', 'waitlist_join', 'online_payment']
 const SOURCES = ['instagram', 'whatsapp', 'google', 'facebook', 'tiktok', 'direct', 'other']
 const DEVICES = ['mobile', 'tablet', 'desktop']
 

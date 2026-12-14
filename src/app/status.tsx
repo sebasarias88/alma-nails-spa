@@ -38,7 +38,9 @@ export const methodLabel: Record<PaymentMethod, string> = {
   daviplata: 'Daviplata',
   transfer: 'Transferencia / Bre-B',
   card: 'Tarjeta',
+  online: 'Pago en línea',
   other: 'Otro',
 }
 
-export const methodOptions = (Object.keys(methodLabel) as PaymentMethod[]).map(m => ({ value: m, label: methodLabel[m] }))
+/** Methods the team can pick by hand (online payments only come from the gateway). */
+export const methodOptions = (Object.keys(methodLabel) as PaymentMethod[]).filter(m => m !== 'online').map(m => ({ value: m, label: methodLabel[m] }))

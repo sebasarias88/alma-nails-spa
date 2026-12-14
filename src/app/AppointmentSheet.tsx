@@ -110,11 +110,11 @@ function Detail({ a, setView, onClose }: { a: AppointmentSummary; setView: (v: V
         </p>
         {a.depositRequired && (
           <p className="flex justify-between text-sm">
-            <span>{depositLabel[a.depositStatus]}</span>
-            <span>{formatMoney(a.depositAmount)}</span>
+            <span>{a.paidOnline > 0 ? '💳 Pagado en línea' : depositLabel[a.depositStatus]}</span>
+            <span>{formatMoney(a.paidOnline > 0 ? a.paidOnline : a.depositAmount)}</span>
           </p>
         )}
-        {a.paid > 0 && (
+        {a.paid > 0 && a.paid !== a.paidOnline && (
           <p className="flex justify-between text-sm text-sage">
             <span>Pagado</span> <span>{formatMoney(a.paid)}</span>
           </p>
@@ -473,7 +473,7 @@ function PaidCheckout({ a, done }: { a: AppointmentSummary; done: () => void }) 
         </p>
         {depositPaid > 0 && (
           <p className="flex justify-between text-sage">
-            <span>Abono ya recibido</span> <span>− {formatMoney(depositPaid)}</span>
+            <span>{a.paidOnline > 0 ? 'Ya pagado (en línea)' : 'Abono ya recibido'}</span> <span>− {formatMoney(depositPaid)}</span>
           </p>
         )}
         {due != null && (

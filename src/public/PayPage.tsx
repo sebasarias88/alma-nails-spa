@@ -24,7 +24,7 @@ export function PayPage() {
     <DesktopFrame>
       <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-12 lg:min-h-0 lg:w-full lg:px-0 lg:py-0">
         <Link to="/" className="font-display text-2xl font-semibold">
-          Alma Nails Spa <span className="text-clay italic">Estudio</span>
+          Alma <span className="text-clay italic">Nails Spa</span>
         </Link>
         <div>
           <h1 className="font-display text-4xl font-semibold">Datos para pagar</h1>

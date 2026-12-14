@@ -6,6 +6,7 @@ import { createAppointment, loadCatalog, loadHours, loadScheduleContext, loadSet
 import type { Env } from './env'
 import { isSameOrigin, json } from './http'
 import { sendPush } from './push'
+import { isOnlineMethod, onlineEnabled, payOnline } from './online'
 import { joinWaitlist, markBooked, notifyFreedDay } from './waitlist'
 import { localDay } from '../shared/time'
 import { formatShortDate, formatTime } from '../shared/format'
@@ -81,6 +82,9 @@ async function publicAppointment(env: Env, tokenValue: string): Promise<PublicAp
     business: settings.business,
     paymentInstructions: a.depositRequired ? settings.deposits.paymentInstructions : null,
     payments: settings.payments.accounts,
+    onlinePayments: onlineEnabled(env),
+    paidOnline: a.paidOnline,
+    balance: a.expectedTotal == null || a.complimentary ? null : Math.max(0, a.expectedTotal - a.paid),
   }
 }
 
@@ -112,6 +116,7 @@ export async function publicRoute(request: Request, env: Env, path: string, exec
       gallery: gallery.results.map(toGalleryItem).map(g => ({ ...g, serviceId: g.serviceId && services.some(s => s.id === g.serviceId) ? g.serviceId : null })),
       turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null,
       staff: staff.map(toPublicStaff),
+      onlinePayments: onlineEnabled(env),
     }
     return cacheable(data, 60)
   }
@@ -197,6 +202,18 @@ export async function publicRoute(request: Request, env: Env, path: string, exec
     exec.waitUntil(markBooked(env.DB, phone!, localDay(a.startsAt)))
     exec.waitUntil(notifyNewBooking(env, a))
     return json(await publicAppointment(env, a.publicToken))
+  }
+
+  // The client pays her appointment online (simulated gateway, demo only: see worker/online.ts).
+  const pay = /^appointments\/([\w-]{10,40})\/pay$/.exec(path)
+  if (pay && method === 'POST') {
+    if (!onlineEnabled(env)) fail(404, 'Los pagos en línea no están activos')
+    const [a] = await loadAppointments(env.DB, 'a.public_token = ?', [pay[1]])
+    if (!a) fail(404, 'Cita no encontrada')
+    const b = await readBody<{ option: string; method: string }>(request)
+    const payMethod = isOnlineMethod(b.method) ? b.method : fail(400, 'Elige cómo quieres pagar')
+    const result = await payOnline(env, a, b.option === 'deposit' ? 'deposit' : 'full', payMethod, exec)
+    return json({ ...result, appointment: await publicAppointment(env, pay[1]) })
   }
 
   const m = /^appointments\/([\w-]+)(\/cancel)?$/.exec(path)
