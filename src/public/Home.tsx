@@ -11,7 +11,7 @@ import { Button, cx, ErrorBox, Field, Skeleton, TextArea, TextInput } from '@/co
 import { downloadIcs } from './ics'
 import { photoSrcSet, photoUrl } from '@shared/media'
 import { observeSections, track } from './track'
-import { DesktopNav, FloatingWhatsApp, Hero, MobileNav, ServicesSection, SpaceSection, TeamSection, VisitSection } from './sections'
+import { DesktopNav, Hero, MobileNav, ServicesSection, SpaceSection, TeamSection, VisitSection } from './sections'
 import { AlmaLogo, AlmaMark } from '@/components/brand'
 import { formatPhone } from '@shared/phone'
 import { BirthdayField, completeBirthday } from '@/components/BirthdayField'
@@ -19,6 +19,7 @@ import { PaymentAccounts } from './PaymentAccounts'
 import { Turnstile } from './Turnstile'
 import { WaitlistSheet } from './WaitlistSheet'
 import { OnlinePayCard } from './OnlinePay'
+import { FloatingWhatsApp } from './FloatingWhatsApp'
 import { AnimatePresence, duration, ease, easeIn, m, Pop, Reveal, Swap } from '@/components/motion'
 
 const useCatalog = () => useQuery({ queryKey: ['public-catalog'], queryFn: () => api<PublicCatalog>('public/catalog'), staleTime: 60_000 })

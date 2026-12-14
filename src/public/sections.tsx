@@ -1,6 +1,6 @@
 import { CalendarPlus, Clock, MapPin, MessageCircle, Navigation, Sparkles, UsersRound } from 'lucide-react'
 import { googleDirectionsUrl, mapQuery, wazeUrl } from '@shared/maps'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { formatDuration, formatMoney } from '@shared/format'
 import { holidayName } from '@shared/holidays'
 import { photoSrcSet, photoUrl } from '@shared/media'
@@ -10,7 +10,7 @@ import type { PublicCatalog, Service, WorkingRange } from '@shared/types'
 import { Button, cx, Sheet, Skeleton } from '@/components/ui'
 import { track } from './track'
 import { AlmaLogo, AlmaMark } from '@/components/brand'
-import { AnimatePresence, ease, m, Reveal, riseIn, spring, Stagger } from '@/components/motion'
+import { ease, m, Reveal, riseIn, spring, Stagger } from '@/components/motion'
 
 // ---------------------------------------------------------------- hero
 
@@ -131,45 +131,6 @@ export function MobileNav({ catalog: c, onBook }: { catalog: PublicCatalog | und
         </Button>
       </nav>
     </div>
-  )
-}
-
-/**
- * Floating WhatsApp button for questions. It shows up once the client scrolls past the hero (the hero
- * already has "Escríbenos") and hides while she is booking, so it never competes with the booking.
- * Only on the public page; the message opens ready in WhatsApp (wa.me link).
- */
-export function FloatingWhatsApp({ catalog: c, hidden }: { catalog: PublicCatalog | undefined; hidden: boolean }) {
-  const [pastHero, setPastHero] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setPastHero(scrollY > innerHeight * 0.7)
-    onScroll()
-    addEventListener('scroll', onScroll, { passive: true })
-    return () => removeEventListener('scroll', onScroll)
-  }, [])
-  const show = !!c && pastHero && !hidden
-  return (
-    <AnimatePresence>
-      {show && (
-        <m.a
-          key="floating-whatsapp"
-          href={whatsappUrl(c.business.whatsapp, 'Hola Alma 🤎 tengo una pregunta')}
-          onClick={() => track('whatsapp', 'flotante')}
-          target="_blank"
-          rel="noopener"
-          aria-label="Escríbenos por WhatsApp"
-          initial={{ opacity: 0, scale: 0.6, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0, transition: spring }}
-          exit={{ opacity: 0, scale: 0.7, y: 12, transition: { duration: 0.16 } }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.92 }}
-          className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 flex h-14 items-center gap-2 rounded-full bg-whatsapp px-4 font-semibold text-white shadow-xl shadow-whatsapp/30 lg:right-8 lg:bottom-8 lg:px-5"
-        >
-          <MessageCircle className="size-6" aria-hidden />
-          <span className="hidden lg:inline">Escríbenos</span>
-        </m.a>
-      )}
-    </AnimatePresence>
   )
 }
 
@@ -337,7 +298,8 @@ function groupDays(hours: WorkingRange[]) {
   }))
 }
 
-function todayStatus(hours: WorkingRange[]) {
+/** Is the spa open right now? Used by the hero and the floating WhatsApp button. */
+export function todayStatus(hours: WorkingRange[]) {
   const today = todayLocal()
   const now = localMinutes(Date.now())
   const ranges = holidayName(today) ? [] : hours.filter(h => h.weekday === weekday(today)).sort((a, b) => a.startMin - b.startMin)
