@@ -1,7 +1,9 @@
 /**
- * Demo data for the local presentation (never for production).
- *   pnpm demo   → creates local notification keys (first time), wipes the LOCAL database,
- *                 runs the migrations and loads this data.
+ * Demo data for the presentation (never for a real client's database).
+ *   pnpm demo          → creates local notification keys (first time), wipes the LOCAL database,
+ *                        runs the migrations and loads this data.
+ *   pnpm demo:remote   → loads the same data into the demo database on Cloudflare (run it once,
+ *                        right after creating that database; it does not wipe anything).
  *
  * Everything is relative to "now", so the demo always looks alive: today's agenda is half done,
  * the last two months have real-looking income, and payroll has commissions and advances.
@@ -17,9 +19,11 @@ const sh = (args, opts = {}) => {
   if (r.status !== 0) process.exit(r.status ?? 1)
 }
 
+const REMOTE = process.argv.includes('--remote')
+
 // ---------------------------------------------------------------- 1. local secrets (.dev.vars, ignored by git)
 // Web Push keys only for this computer, plus DEMO_MODE so the demo tools and one-tap logins show up.
-{
+if (!REMOTE) {
   const vars = existsSync('.dev.vars') ? readFileSync('.dev.vars', 'utf8') : ''
   let next = vars
   if (!/^VAPID_PRIVATE_KEY=/m.test(vars)) {
@@ -34,8 +38,12 @@ const sh = (args, opts = {}) => {
 }
 
 // ---------------------------------------------------------------- 2. fresh local database
-rmSync('.wrangler/state/v3/d1', { recursive: true, force: true })
-sh(['wrangler', 'd1', 'migrations', 'apply', 'DB', '--local'], { input: 'y\n', stdio: ['pipe', 'inherit', 'inherit'] })
+if (REMOTE) {
+  sh(['wrangler', 'd1', 'migrations', 'apply', 'DB', '--remote'], { input: 'y\n', stdio: ['pipe', 'inherit', 'inherit'] })
+} else {
+  rmSync('.wrangler/state/v3/d1', { recursive: true, force: true })
+  sh(['wrangler', 'd1', 'migrations', 'apply', 'DB', '--local'], { input: 'y\n', stdio: ['pipe', 'inherit', 'inherit'] })
+}
 
 // ---------------------------------------------------------------- helpers
 
@@ -378,8 +386,9 @@ mkdirSync('.wrangler', { recursive: true })
 writeFileSync('.wrangler/demo-seed.sql', sql.join('\n') + '\n')
 console.log(`Datos de demo: ${clients.length} clientas, ${apptCount} citas, ${sql.length} filas.`)
 // The SQL output is thousands of lines: keep only errors on screen.
-sh(['wrangler', 'd1', 'execute', 'DB', '--local', '--file=.wrangler/demo-seed.sql'], { stdio: ['ignore', 'ignore', 'inherit'] })
-console.log(`
+sh(['wrangler', 'd1', 'execute', 'DB', REMOTE ? '--remote' : '--local', '--file=.wrangler/demo-seed.sql', ...(REMOTE ? ['--yes'] : [])], { stdio: ['ignore', 'ignore', 'inherit'] })
+console.log(REMOTE ? `
+✅ Datos de demo cargados en Cloudflare. Entra a tu-dominio/app con estas cuentas (contraseña: ${DEMO_PASSWORD}):` : `
 ✅ Demo lista. Corre "pnpm dev" y entra a http://localhost:5173/app con cualquiera de estas cuentas (contraseña: ${DEMO_PASSWORD}):
    Dueña:        admin@almanails.demo
    Recepción:    recepcion@almanails.demo

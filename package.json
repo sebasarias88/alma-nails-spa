@@ -12,7 +12,8 @@
     "setup:push": "node scripts/setup-push.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate": "wrangler d1 migrations apply DB --remote",
-    "demo": "node scripts/demo-seed.mjs"
+    "demo": "node scripts/demo-seed.mjs",
+    "demo:remote": "node scripts/demo-seed.mjs --remote"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.1",

@@ -29,7 +29,7 @@ if (put.status !== 0) {
 }
 
 // Local development (`pnpm dev`) reads secrets from .dev.vars (ignored by git).
-const devVars = existsSync('.dev.vars') ? readFileSync('.dev.vars', 'utf8').replace(/^VAPID_PRIVATE_KEY=.*\n?/m, '') : ''
+const devVars = existsSync('.dev.vars') ? readFileSync('.dev.vars', 'utf8').replace(/^VAPID_PRIVATE_KEY=.*\n?/m, '').replace(/^VAPID_PUBLIC_KEY=.*\n?/m, '') : ''
 writeFileSync('.dev.vars', `${devVars}${devVars && !devVars.endsWith('\n') ? '\n' : ''}VAPID_PRIVATE_KEY='${JSON.stringify(privateJwk)}'\n`)
 
 writeFileSync('wrangler.jsonc', config.replace(/"VAPID_PUBLIC_KEY":\s*"[^"]*"/, `"VAPID_PUBLIC_KEY": "${publicKey}"`))
