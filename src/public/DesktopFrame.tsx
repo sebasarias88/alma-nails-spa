@@ -9,7 +9,7 @@ export function DesktopFrame({ children }: { children: ReactNode }) {
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[1fr_1fr] xl:grid-cols-[1.15fr_1fr]">
       <aside className="relative hidden lg:block" aria-hidden>
         <div className="sticky top-0 h-dvh">
-          <img src="/images/studio-1600.webp" alt="" className="size-full object-cover" />
+          <img src="/images/spa-team-1600.webp" alt="" className="size-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-clay-dark/80 via-clay-dark/10 to-transparent" />
           <p className="absolute bottom-12 left-12 font-display text-6xl leading-none font-semibold text-white">
             Alma <span className="block font-medium text-blush italic">Nails Spa</span>
