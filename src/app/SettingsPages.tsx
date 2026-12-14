@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { Download, LogOut, Plus, Share, SquarePlus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { mapEmbedUrl, mapQuery } from '@shared/maps'
@@ -8,9 +7,8 @@ import { messageLabels, defaultMessages } from '@shared/settings'
 import { messageVariables, renderMessage } from '@shared/messages'
 import { hhmmToMinutes, minutesToHHMM, todayLocal } from '@shared/time'
 import type { DepositSeason, MessageKey, Settings } from '@shared/types'
-import { api, errorMessage } from '@/lib/api'
-import { keys, useAction, useBootstrap, useSaveSetting, useRole } from '@/lib/queries'
-import { useToast } from '@/components/toast'
+import { api } from '@/lib/api'
+import { keys, useAction, useBootstrap, useLogout, useSaveSetting, useRole } from '@/lib/queries'
 import { Button, Card, cx, ErrorBox, Field, IconButton, MoneyInput, Picker, SectionTitle, Segmented, SkeletonList, TextArea, TextInput, Toggle } from '@/components/ui'
 import { SubPage } from './More'
 
@@ -485,11 +483,8 @@ export function InstallPage() {
 // ---------------------------------------------------------------- account
 
 export function AccountPage() {
-  const qc = useQueryClient()
-  const toast = useToast()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
-  const [loggingOut, setLoggingOut] = useState(false)
   const change = useAction(() => api('auth/password', { body: { current, next } }), {
     success: 'Contraseña cambiada. Se cerró la sesión en otros equipos.',
     invalidate: [],
@@ -498,17 +493,7 @@ export function AccountPage() {
       setNext('')
     },
   })
-  async function logout() {
-    setLoggingOut(true)
-    try {
-      await api('auth/logout', { body: {} })
-      qc.clear()
-      await qc.invalidateQueries({ queryKey: keys.auth })
-    } catch (e) {
-      toast(errorMessage(e), 'error')
-      setLoggingOut(false)
-    }
-  }
+  const { logout, loading: loggingOut } = useLogout()
   const { user, isOwner } = useRole()
   return (
     <SubPage title="Mi cuenta" intro={user ? `${user.name} · ${user.email}` : undefined}>

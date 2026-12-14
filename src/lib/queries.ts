@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
+import { useState } from 'react'
 import type { AppNotification, AppointmentSummary, Bootstrap, ClientDetail, ClientListItem, MoneySummary, PayrollRow, PayrollSummary, Product, ProductSale, Settings, Staff, TimeOff, TodayData, User } from '@shared/types'
 import { api } from './api'
 import { useToast } from '@/components/toast'
@@ -91,4 +92,24 @@ export function useAction<TVars, TResult = unknown>(fn: (v: TVars) => Promise<TR
 
 export function useSaveSetting<K extends keyof Settings>(key: K) {
   return useAction((value: Partial<Settings[K]>) => api<Settings[K]>(`admin/settings/${key}`, { method: 'PUT', body: value }), { success: 'Guardado', invalidate: [keys.bootstrap] })
+}
+
+/** Sign out: ends the session on the server, forgets all cached data and shows the login. */
+export function useLogout() {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [loading, setLoading] = useState(false)
+  async function logout() {
+    setLoading(true)
+    try {
+      await api('auth/logout', { body: {} })
+      // Ask again who is signed in (nobody → the login shows), then forget everything else.
+      await qc.resetQueries({ queryKey: keys.auth })
+      qc.removeQueries({ predicate: q => q.queryKey[0] !== keys.auth[0] })
+    } catch (e) {
+      toast(errorMessage(e), 'error')
+      setLoading(false)
+    }
+  }
+  return { logout, loading }
 }
