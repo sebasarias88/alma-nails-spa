@@ -10,6 +10,7 @@ import type { PublicCatalog, Service, WorkingRange } from '@shared/types'
 import { Button, cx, Sheet, Skeleton } from '@/components/ui'
 import { track } from './track'
 import { AlmaLogo, AlmaMark } from '@/components/brand'
+import { ease, m, Reveal, riseIn, spring, Stagger } from '@/components/motion'
 
 // ---------------------------------------------------------------- hero
 
@@ -26,22 +27,24 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
       {/* The soft caramel glow behind the arches (pure CSS, no image) */}
       <div aria-hidden className="pointer-events-none absolute -top-40 right-[-20%] size-[42rem] rounded-full bg-[radial-gradient(closest-side,rgba(196,131,74,0.22),transparent)] lg:right-[-6%]" />
       <div className="relative mx-auto grid max-w-7xl gap-8 px-5 pt-5 pb-14 md:grid-cols-[1fr_0.9fr] md:items-center md:gap-12 md:pt-12 lg:gap-20 lg:px-10 lg:pt-16 lg:pb-28">
-        <div className="order-2 md:order-1">
-          <p className="hero-in text-xs font-semibold tracking-[0.3em] text-muted uppercase">Nails Spa · Brisas de Laureles · Armenia</p>
-          <h1 className="hero-in mt-4 font-display text-[2.9rem] leading-[1.02] font-medium tracking-tight text-ink [animation-delay:80ms] md:text-6xl lg:text-[5.4rem] lg:leading-[0.98]">
+        <Stagger className="order-2 md:order-1" gap={0.08} delay={0.05}>
+          <m.p variants={riseIn} className="text-xs font-semibold tracking-[0.3em] text-muted uppercase">Nails Spa · Brisas de Laureles · Armenia</m.p>
+          <m.h1 variants={riseIn} className="mt-4 font-display text-[2.9rem] leading-[1.02] font-medium tracking-tight text-ink md:text-6xl lg:text-[5.4rem] lg:leading-[0.98]">
             Elegancia que se nota en tus <em className="text-clay">manos</em>
-          </h1>
-          <p className="hero-in mt-3 font-script text-4xl text-caramel [animation-delay:160ms] lg:text-5xl">Desde el ser</p>
-          <p className="hero-in mt-5 max-w-md text-[17px] leading-relaxed text-muted [animation-delay:220ms] lg:max-w-lg lg:text-xl">
+          </m.h1>
+          <m.p variants={riseIn} className="mt-3 font-script text-4xl text-caramel lg:text-5xl">
+            Desde el ser
+          </m.p>
+          <m.p variants={riseIn} className="mt-5 max-w-md text-[17px] leading-relaxed text-muted lg:max-w-lg lg:text-xl">
             Uñas, pedicure spa con hidromasaje y cuidado de manos en un espacio cálido, pensado para que te consientas sin afán.
-          </p>
+          </m.p>
           {status && (
-            <p className="hero-in mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-sm ring-1 ring-nude/70 [animation-delay:260ms]">
+            <m.p variants={riseIn} className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-sm ring-1 ring-nude/70">
               <span className={cx('size-2 rounded-full', status.open ? 'bg-sage' : 'bg-muted/50')} aria-hidden />
               {status.text}
-            </p>
+            </m.p>
           )}
-          <div className="hero-in mt-7 flex flex-col gap-3 [animation-delay:300ms] sm:flex-row lg:mt-9">
+          <m.div variants={riseIn} className="mt-7 flex flex-col gap-3 sm:flex-row lg:mt-9">
             <Button size="lg" onClick={onBook} disabled={!c} icon={<CalendarPlus className="size-5" />} className="shadow-lg shadow-clay/20 lg:h-14 lg:px-8 lg:text-[17px]">
               Reservar mi cita
             </Button>
@@ -56,8 +59,8 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
                 <MessageCircle className="size-5 text-whatsapp" /> Escríbenos
               </a>
             )}
-          </div>
-          <ul className="mt-12 hidden max-w-xl grid-cols-3 gap-6 border-t border-nude/70 pt-7 lg:grid">
+          </m.div>
+          <m.ul variants={riseIn} className="mt-12 hidden max-w-xl grid-cols-3 gap-6 border-t border-nude/70 pt-7 lg:grid">
             {[
               { icon: CalendarPlus, title: 'Reserva 24/7', text: 'Servicio, día y hora en un minuto.' },
               { icon: UsersRound, title: 'Elige tu manicurista', text: 'O la que esté libre.' },
@@ -69,12 +72,16 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
                 <p className="text-sm text-muted">{f.text}</p>
               </li>
             ))}
-          </ul>
-        </div>
+          </m.ul>
+        </Stagger>
 
         {/* Arches: the big one with the team in the spa, a small one with a design */}
         <div className="relative order-1 md:order-2">
-          <div className="arch arch-glow relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden md:max-w-none">
+          <m.div
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.9, ease }}
+            className="arch arch-glow relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden md:max-w-none">
             <img
               src="/images/spa-team-960.webp"
               srcSet="/images/spa-team-960.webp 960w, /images/spa-team-1600.webp 1600w"
@@ -89,9 +96,12 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
             <p className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-cream/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] whitespace-nowrap text-ink uppercase backdrop-blur">
               {c?.business.city ?? 'Armenia, Quindío'}
             </p>
-          </div>
+          </m.div>
           {featured && (
-            <img
+            <m.img
+              initial={{ opacity: 0, x: -24, rotate: -4 }}
+              animate={{ opacity: 1, x: 0, rotate: 0 }}
+              transition={{ duration: 0.8, ease, delay: 0.45 }}
               src={photoUrl(featured.key, 'thumb')}
               alt=""
               width={480}
@@ -99,7 +109,9 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
               className="arch-tall absolute -bottom-8 -left-4 hidden aspect-[3/4] w-36 object-cover shadow-xl ring-8 ring-cream sm:block lg:-left-12 lg:w-48"
             />
           )}
-          <AlmaMark className="absolute -top-2 -right-1 hidden size-16 text-clay/90 md:block lg:-right-6 lg:size-20" />
+          <m.div className="absolute -top-2 -right-1 hidden md:block lg:-right-6" initial={{ opacity: 0, scale: 0.5, rotate: -20 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ ...spring, delay: 0.7 }}>
+            <AlmaMark className="size-16 text-clay/90 lg:size-20" />
+          </m.div>
         </div>
       </div>
     </header>
@@ -165,7 +177,7 @@ export function DesktopNav({ catalog: c, onBook }: { catalog: PublicCatalog | un
 export function TeamSection({ catalog: c, onBook }: { catalog: PublicCatalog; onBook: (staffId: string) => void }) {
   if (!c.staff.length) return null
   return (
-    <section id="equipo" aria-labelledby="team-title" data-track="equipo" className="reveal scroll-mt-24">
+    <Reveal id="equipo" aria-labelledby="team-title" data-track="equipo" className="scroll-mt-24">
       <div className="max-w-2xl">
         <p className="font-script text-3xl text-caramel">Manos que cuidan</p>
         <h2 id="team-title" className="font-display text-4xl font-medium lg:text-6xl">
@@ -191,13 +203,13 @@ export function TeamSection({ catalog: c, onBook }: { catalog: PublicCatalog; on
           </li>
         ))}
       </ul>
-    </section>
+    </Reveal>
   )
 }
 
 export function SpaceSection() {
   return (
-    <section id="espacio" aria-labelledby="space-title" data-track="estudio" className="reveal grid scroll-mt-24 items-center gap-10 md:grid-cols-2 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+    <Reveal id="espacio" aria-labelledby="space-title" data-track="estudio" className="grid scroll-mt-24 items-center gap-10 md:grid-cols-2 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
       <div className="grid grid-cols-[1.2fr_1fr] items-end gap-3 lg:gap-5">
         <img
           src="/images/spa-pedicure-640.webp"
@@ -239,7 +251,7 @@ export function SpaceSection() {
           ))}
         </ul>
       </div>
-    </section>
+    </Reveal>
   )
 }
 
@@ -337,7 +349,7 @@ export function ServicesSection({ catalog: c, loading, onBook }: { catalog: Publ
   }
 
   return (
-    <section id="servicios" aria-labelledby="services-title" data-track="servicios" className="scroll-mt-24 lg:grid lg:grid-cols-[19rem_1fr] lg:gap-16">
+    <Reveal id="servicios" aria-labelledby="services-title" data-track="servicios" className="scroll-mt-24 lg:grid lg:grid-cols-[19rem_1fr] lg:gap-16">
       <div className="lg:sticky lg:top-28 lg:self-start">
         <h2 id="services-title" className="font-display text-4xl font-semibold lg:text-6xl">
           Servicios
@@ -402,7 +414,7 @@ export function ServicesSection({ catalog: c, loading, onBook }: { catalog: Publ
           <ServiceSheet catalog={c} service={detail} onClose={() => setDetail(null)} onBook={id => (setDetail(null), onBook(id))} />
         </div>
       )}
-    </section>
+    </Reveal>
   )
 }
 
@@ -458,7 +470,7 @@ export function VisitSection({ catalog: c }: { catalog: PublicCatalog }) {
   const status = todayStatus(c.hours)
 
   return (
-    <section id="ubicacion" aria-labelledby="visit-title" data-track="horario" className="scroll-mt-6 lg:scroll-mt-24">
+    <Reveal id="ubicacion" aria-labelledby="visit-title" data-track="horario" className="scroll-mt-6 lg:scroll-mt-24">
       <h2 id="visit-title" className="font-display text-4xl font-semibold lg:text-6xl">
         Visítanos
       </h2>
@@ -599,6 +611,6 @@ export function VisitSection({ catalog: c }: { catalog: PublicCatalog }) {
           )}
         </div>
       </div>
-    </section>
+    </Reveal>
   )
 }

@@ -38,5 +38,17 @@ Cada manicurista tiene su color (agenda, avatares, barras).
 - **Jost** (UI): todo lo demás. Mínimo 16 px en inputs.
 
 ## Movimiento
-- Portada: las líneas entran una tras otra (`.hero-in`). Secciones: aparecen al hacer scroll con `animation-timeline: view()` (`.reveal`).
-- Hojas inferiores en el celular, panel lateral en escritorio. Todo respeta "reducir movimiento".
+Con **Motion** (`motion`, la librería antes llamada Framer Motion). Todo pasa por `src/components/motion.tsx`: tiempos, curvas y componentes listos. No se importa `motion/react` en otros archivos.
+
+- **Tiempos:** entradas suaves de ~0,26 s con frenado al final (`ease`), salidas más rápidas (~0,16 s). Resortes (`spring`) solo en piezas pequeñas: checks, contadores, el interruptor, los indicadores que se deslizan.
+- **Solo opacidad y transform** (nunca width/height/top), para que vaya a 60 fps en cualquier celular. La excepción es `Collapse`, que anima la altura a propósito.
+- **Qué usar:**
+  - `Sheet` (ui.tsx): ya anima sola. Sube en el celular (y se cierra arrastrándola hacia abajo) y entra por la derecha en escritorio, con salida animada.
+  - `PageIn`: entrada de cada pantalla de la app. Ya está en `AppShell`.
+  - `ListItem` dentro de `<AnimatePresence initial={false}>`: listas vivas (citas, clientas). Lo nuevo entra, lo que sale se desvanece y el resto se acomoda sin saltar.
+  - `Stagger` + `StaggerItem`: grupos que aparecen uno tras otro la primera vez (login, menú, equipo de hoy).
+  - `Swap`: cambiar una vista por otra (pasos de la reserva, vistas de la ficha de cita, etapas del pago). Con `order` se desliza hacia adelante o hacia atrás.
+  - `Reveal`: secciones de la página pública que suben al hacer scroll. `Pop`: el check de "listo" o "pago aprobado".
+  - Indicadores que se deslizan con `layoutId`: menú lateral, barra inferior y `Segmented`.
+- **Rendimiento:** `LazyMotion` carga el motor de animaciones en un archivo aparte (`motion-features.ts`) después de pintar la página.
+- **Accesibilidad:** si el celular tiene "reducir movimiento", todo cambia al instante (`reducedMotion="user"`).

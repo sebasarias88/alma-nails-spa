@@ -5,6 +5,7 @@ import type { OnlinePaymentResult, OnlinePayMethod, PublicAppointment } from '@s
 import { api, errorMessage } from '@/lib/api'
 import { Button, cx, Sheet, Spinner } from '@/components/ui'
 import { track } from './track'
+import { Pop, Swap } from '@/components/motion'
 
 /*
  * Online payment of an appointment (payment gateway). In the demo the checkout is simulated:
@@ -124,11 +125,12 @@ function CheckoutSheet({ a, option, onClose, onPaid }: { a: PublicAppointment; o
         )
       }
     >
+      <Swap id={stage} order={stage === 'method' ? 0 : stage === 'processing' ? 1 : 2}>
       {stage === 'approved' && result ? (
         <div className="flex flex-col items-center gap-4 pt-6 text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-sage text-white">
+          <Pop className="grid size-16 place-items-center rounded-full bg-sage text-white">
             <Check className="size-8" />
-          </span>
+          </Pop>
           <div>
             <p className="font-display text-3xl font-semibold">{formatMoney(result.amount)}</p>
             <p className="mt-1 text-muted">Pagaste con {METHODS.find(m => m.id === method)?.label}. Tu cita quedó confirmada.</p>
@@ -199,6 +201,7 @@ function CheckoutSheet({ a, option, onClose, onPaid }: { a: PublicAppointment; o
           </p>
         </div>
       )}
+      </Swap>
     </Sheet>
   )
 }

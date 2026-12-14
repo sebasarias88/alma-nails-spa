@@ -8,6 +8,7 @@ import type { AppointmentSummary } from '@shared/types'
 import { api } from '@/lib/api'
 import { Card, cx, EmptyState, ErrorBox, Skeleton, TextInput } from '@/components/ui'
 import { StatusBadge, statusTone } from './status'
+import { AnimatePresence, ListItem } from '@/components/motion'
 
 /*
  * "Lista": every upcoming appointment as cards, grouped by day, so the front desk sees everything
@@ -129,11 +130,13 @@ export function AgendaList({ onOpen }: { onOpen: (id: string) => void }) {
                 </span>
               </div>
               <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                <AnimatePresence initial={false}>
                 {items.map(a => (
-                  <li key={a.id}>
+                  <ListItem as="li" key={a.id}>
                     <ListCard a={a} onOpen={onOpen} />
-                  </li>
+                  </ListItem>
                 ))}
+                </AnimatePresence>
               </ul>
             </section>
           )
