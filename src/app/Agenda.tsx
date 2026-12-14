@@ -18,7 +18,8 @@ type Mode = 'list' | 'day' | 'week' | 'month'
 const PX_PER_MIN = 1.1
 
 export function Agenda() {
-  const [mode, setMode] = useState<Mode>(() => (sessionStorage.getItem('agenda-mode') as Mode) || 'day')
+  // Always opens on "Lista": it's the easiest view to understand. Día/Semana/Mes are one tap away.
+  const [mode, setMode] = useState<Mode>('list')
   const [day, setDay] = useState(todayLocal())
   const [openId, setOpenId] = useState<string | null>(null)
   const [blockOpen, setBlockOpen] = useState(false)
@@ -26,10 +27,6 @@ export function Agenda() {
   const artists = useArtists()
   // null = the whole team. An artist only ever gets her own appointments from the server.
   const [staffId, setStaffId] = useState<string | null>(null)
-  const setModeSaved = (m: Mode) => {
-    sessionStorage.setItem('agenda-mode', m)
-    setMode(m)
-  }
 
   const range = useMemo(() => {
     if (mode === 'day' || mode === 'list') return { from: day, to: day }
@@ -93,7 +90,7 @@ export function Agenda() {
         <Segmented
           label="Vista"
           value={mode}
-          onChange={setModeSaved}
+          onChange={setMode}
           options={[
             { value: 'list', label: 'Lista' },
             { value: 'day', label: 'Día' },
@@ -140,7 +137,7 @@ export function Agenda() {
           appointments={visible.appointments}
           onPick={d => {
             setDay(d)
-            setModeSaved('day')
+            setMode('day')
           }}
         />
       )}
