@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { BellRing, CalendarPlus, ExternalLink, Sun, XCircle } from 'lucide-react'
-import { formatShortDate, formatTime } from '@shared/format'
+import { BellRing, CalendarPlus, CreditCard, ExternalLink, Sun, XCircle } from 'lucide-react'
+import { formatMoney, formatShortDate, formatTime } from '@shared/format'
 import type { AppointmentSummary } from '@shared/types'
 import { api } from '@/lib/api'
 import { useAction } from '@/lib/queries'
@@ -20,6 +20,10 @@ export function DemoPage() {
     success: a => `Reserva de prueba: ${a.clientName}, ${formatShortDate(a.startsAt)} ${formatTime(a.startsAt)}${a.staffName ? ` con ${a.staffName}` : ''}`,
   })
   const cancel = useAction(() => api('admin/demo/simulate-cancel', { body: {} }), { invalidate: keys, success: 'Una clienta canceló (prueba)' })
+  const payment = useAction(() => api<{ clientName: string; amount: number; reference: string }>('admin/demo/simulate-payment', { body: {} }), {
+    invalidate: keys,
+    success: r => `${r.clientName} pagó ${formatMoney(r.amount)} en línea (ref. ${r.reference})`,
+  })
   const morning = useAction(() => api('admin/demo/morning', { body: {} }), { invalidate: keys, success: 'Resumen enviado a la recepción y a cada manicurista' })
   return (
     <SubPage title="Probar el sistema" intro="Haz como si fueras una clienta y mira cómo le llegan los avisos al equipo: en la campanita de la app y como notificación del celular o computador.">
@@ -44,6 +48,16 @@ export function DemoPage() {
           </div>
           <Button className="mt-auto" variant="soft" loading={cancel.isPending} onClick={() => cancel.mutate(undefined)}>
             Simular cancelación
+          </Button>
+        </Card>
+        <Card className="flex flex-col gap-3">
+          <CreditCard className="size-6 text-clay" />
+          <div>
+            <p className="font-semibold">Una clienta paga en línea</p>
+            <p className="text-sm text-muted">Paga el abono o la cita completa con Nequi, PSE o tarjeta. La cita queda confirmada sola y el pago aparece en Dinero.</p>
+          </div>
+          <Button className="mt-auto" variant="soft" loading={payment.isPending} onClick={() => payment.mutate(undefined)}>
+            Simular pago en línea
           </Button>
         </Card>
         <Card className="flex flex-col gap-3">

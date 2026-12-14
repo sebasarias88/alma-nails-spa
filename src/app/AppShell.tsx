@@ -200,7 +200,7 @@ const relative = (iso: string) => {
   return `${formatShortDate(iso)}, ${formatTime(iso)}`
 }
 
-const kindEmoji: Record<string, string> = { booking: '📅', cancel: '✖️', stock: '📦', summary: '☀️', waitlist: '⏳', test: '🔔' }
+const kindEmoji: Record<string, string> = { booking: '📅', payment: '💳', cancel: '✖️', stock: '📦', summary: '☀️', waitlist: '⏳', test: '🔔' }
 
 /** The bell: latest notices for this person. Opening it marks them as read. */
 function NotificationCenter({ open, onClose }: { open: boolean; onClose: () => void }) {
