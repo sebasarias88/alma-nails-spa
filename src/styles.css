@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/* Design tokens — see DESIGN.md. Taken from Alma's space: white walls, caramel arches with warm light,
+   terracotta logo, chocolate uniforms, sand highlights. Token names are kept short and semantic. */
+@theme {
+  --font-display: 'Bodoni Moda Variable', 'Didot', 'Times New Roman', serif;
+  --font-sans: 'Jost Variable', system-ui, sans-serif;
+  --font-script: 'Pinyon Script', cursive;
+
+  --color-cream: #faf6f1; /* app background (warm white, like the walls) */
+  --color-surface: #ffffff;
+  --color-blush: #f4eae1; /* soft fills, selected chips */
+  --color-nude: #e7d8ca; /* borders, dividers */
+  --color-sand: #cdb497; /* highlight covers; "pending" state */
+  --color-caramel: #c4834a; /* the lit arches */
+  --color-clay: #8e3b2e; /* terracotta of the logo: primary actions, confirmed state */
+  --color-clay-dark: #6c2b21;
+  --color-cocoa: #4a3128; /* chocolate uniforms: dark surfaces */
+  --color-ink: #2e211c; /* text */
+  --color-muted: #7a6a60; /* secondary text (AA on cream) */
+  --color-sage: #6f8f78; /* completed / money in */
+  --color-danger: #b4433f;
+  --color-whatsapp: #1f8f4e; /* AA-safe green for WhatsApp buttons */
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 2px;
+  }
+}
+
+/* Bottom sheet (phone) / side panel (desktop) entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sheet[open] > div {
+    animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  dialog.sheet[open]::backdrop {
+    animation: fade 220ms ease-out;
+  }
+  @media (min-width: 48rem) {
+    dialog.sheet[open] > div {
+      animation-name: sheet-left;
+    }
+  }
+  .toast {
+    animation: sheet-up 200ms ease-out;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-left {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Native date/time inputs keep the brand look and 16px (no iOS zoom). */
+input[type='date'],
+input[type='time'] {
+  font-size: 16px;
+  min-height: 2.75rem;
+}
+
+/* ---------------------------------------------------------------- Alma: arches, light and motion */
+
+/* The lit caramel arches of the spa: a warm halo around arched photos. */
+.arch-glow {
+  box-shadow:
+    0 0 0 1px rgb(196 131 74 / 0.25),
+    0 30px 80px -30px rgb(196 131 74 / 0.55),
+    0 18px 40px -24px rgb(74 49 40 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: each line rises in, one after another (delays set inline). */
+  .hero-in {
+    animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  /* Sections fade up as they enter the screen. Browsers without scroll timelines show them as is. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* Arch shapes with soft bottom corners. Percent radii (50% + 50% of the width) form an exact
+   semicircle on top without the browser shrinking the bottom radii. One per aspect ratio. */
+.arch {
+  border-radius: 50% 50% 1.75rem 1.75rem / 40% 40% 1.75rem 1.75rem; /* 4:5 */
+}
+.arch-tall {
+  border-radius: 50% 50% 1.5rem 1.5rem / 37.5% 37.5% 1.5rem 1.5rem; /* 3:4 */
+}
+.arch-wide {
+  border-radius: 50% 50% 1.5rem 1.5rem / 66% 66% 1.5rem 1.5rem; /* 4:3 */
+}

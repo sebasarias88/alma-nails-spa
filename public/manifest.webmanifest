@@ -1,0 +1,16 @@
+{
+  "name": "Alma Nails Spa",
+  "short_name": "Alma",
+  "description": "Agenda y reservas de Alma Nails Spa, spa de uñas en Armenia, Quindío.",
+  "lang": "es-CO",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF6F1",
+  "theme_color": "#FAF6F1",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
