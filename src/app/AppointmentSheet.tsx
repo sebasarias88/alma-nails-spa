@@ -17,6 +17,7 @@ import { galleryKey } from './GalleryPage'
 import { ShareQrButton } from './PaymentsPage'
 import { Images, Trash2 } from 'lucide-react'
 import { depositLabel, methodOptions, StatusBadge } from './status'
+import { Swap } from '@/components/motion'
 
 type View = 'detail' | 'reschedule' | 'checkout' | 'cancel' | 'deposit'
 
@@ -34,6 +35,7 @@ export function AppointmentSheet({ id, onClose }: { id: string | null; onClose: 
   }
   return (
     <Sheet open={!!id} onClose={onClose} title={titles[view]} wide>
+      <Swap id={q.isPending ? 'loading' : q.isError || !a ? 'error' : view} order={view === 'detail' ? 0 : 1}>
       {q.isPending ? (
         <SkeletonList rows={3} />
       ) : q.isError || !a ? (
@@ -49,6 +51,7 @@ export function AppointmentSheet({ id, onClose }: { id: string | null; onClose: 
       ) : (
         <Detail a={a} setView={setView} onClose={onClose} />
       )}
+      </Swap>
     </Sheet>
   )
 }

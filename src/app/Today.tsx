@@ -16,6 +16,7 @@ import { EnablePushCard } from './NotificationsPage'
 import { WaitlistItem } from './WaitlistPage'
 import { setBadge } from '@/lib/push'
 import { useEffect } from 'react'
+import { AnimatePresence, ListItem, Stagger, StaggerItem } from '@/components/motion'
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false }).format(new Date()))
@@ -93,9 +94,9 @@ export function Today() {
                 >
                   El equipo hoy
                 </SectionTitle>
-                <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:px-0">
+                <Stagger as="ul" className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:px-0" gap={0.06}>
                   {data.team.map(t => (
-                    <li key={t.staffId} className="w-44 shrink-0 snap-start rounded-card bg-surface p-4 ring-1 ring-nude/60 md:w-auto">
+                    <StaggerItem as="li" key={t.staffId} className="w-44 shrink-0 snap-start rounded-card bg-surface p-4 ring-1 ring-nude/60 md:w-auto">
                       <div className="flex items-center gap-2.5">
                         <StaffAvatar staff={{ name: t.name, color: t.color, photoKey: null }} size="sm" />
                         <p className="font-semibold">{t.name}</p>
@@ -116,9 +117,9 @@ export function Today() {
                         {t.nextAt ? `Próxima: ${formatTime(t.nextAt)}` : t.appointments ? 'Terminó su agenda' : artists.find(a => a.id === t.staffId)?.workDays.includes(weekday(data.day)) === false ? 'Descansa hoy' : 'Disponible'}
                       </p>
                       {t.revenue > 0 && <p className="mt-1 text-sm font-semibold text-sage tabular-nums">{formatMoney(t.revenue)}</p>}
-                    </li>
+                    </StaggerItem>
                   ))}
-                </ul>
+                </Stagger>
               </section>
             )}
 
@@ -126,8 +127,9 @@ export function Today() {
               <section>
                 <SectionTitle>Por confirmar ({data.pending.length})</SectionTitle>
                 <div className="flex flex-col gap-5">
+                  <AnimatePresence initial={false}>
                   {data.pending.map(a => (
-                    <div key={a.id} className="flex flex-col gap-2">
+                    <ListItem key={a.id} className="flex flex-col gap-2">
                       <AppointmentCard a={a} onOpen={setOpenId} />
                       {isManager && (
                       <div className="flex gap-2 px-1">
@@ -149,8 +151,9 @@ export function Today() {
                         />
                       </div>
                       )}
-                    </div>
+                    </ListItem>
                   ))}
+                  </AnimatePresence>
                 </div>
               </section>
             )}
@@ -159,9 +162,13 @@ export function Today() {
               <SectionTitle>Hoy</SectionTitle>
               {data.today.length ? (
                 <div className="flex flex-col gap-2">
-                  {data.today.map(a => (
-                    <AppointmentCard key={a.id} a={a} onOpen={setOpenId} />
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {data.today.map(a => (
+                      <ListItem key={a.id}>
+                        <AppointmentCard a={a} onOpen={setOpenId} />
+                      </ListItem>
+                    ))}
+                  </AnimatePresence>
                 </div>
               ) : (
                 <EmptyState

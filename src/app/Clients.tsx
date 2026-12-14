@@ -10,6 +10,7 @@ import { useAction, useClients } from '@/lib/queries'
 import { DuplicatesCard } from './ClientCleanup'
 import { BirthdayField, completeBirthday } from '@/components/BirthdayField'
 import { Button, cx, EmptyState, ErrorBox, Field, Sheet, SkeletonList, TextInput } from '@/components/ui'
+import { AnimatePresence, ListItem } from '@/components/motion'
 
 type Filter = 'all' | 'frequent' | 'new' | 'inactive' | 'birthday'
 const filters: { value: Filter; label: string }[] = [
@@ -86,8 +87,9 @@ export function Clients() {
             <span>Próxima cita</span>
             <span />
           </li>
+          <AnimatePresence initial={false}>
           {list.map(c => (
-            <li key={c.id} className="border-b border-nude/50 last:border-0">
+            <ListItem as="li" key={c.id} className="border-b border-nude/50 last:border-0">
               <Link
                 to="/app/clientas/$id"
                 params={{ id: c.id }}
@@ -109,8 +111,9 @@ export function Clients() {
                 <span className={cx('hidden text-sm lg:block', c.nextAppointment ? 'font-semibold text-clay' : 'text-muted')}>{c.nextAppointment ? formatShortDate(c.nextAppointment) : '—'}</span>
                 <ChevronRight className="size-5 shrink-0 text-muted" />
               </Link>
-            </li>
+            </ListItem>
           ))}
+          </AnimatePresence>
         </ul>
       ) : (
         <EmptyState title={q || filter !== 'all' ? 'Sin resultados' : 'Aún no hay clientas'}>

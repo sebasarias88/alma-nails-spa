@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api, errorMessage } from '@/lib/api'
 import { keys } from '@/lib/queries'
+import { Stagger, StaggerItem } from '@/components/motion'
 import { AlmaLogo } from '@/components/brand'
 import { Button, cx, Field, TextInput } from '@/components/ui'
 
@@ -61,11 +62,14 @@ export function Login({ setupNeeded, demo }: { setupNeeded: boolean; demo: boole
           <p className="mt-2 max-w-sm text-lg text-white/85">La agenda, la caja y el equipo de Alma en un solo lugar.</p>
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-sm flex-col justify-center px-6 pt-8 pb-12 md:py-12">
+      <Stagger className="mx-auto flex w-full max-w-sm flex-col justify-center px-6 pt-8 pb-12 md:py-12" gap={0.07} delay={0.05}>
+        <StaggerItem>
         <AlmaLogo stacked className="mx-auto h-32 w-auto text-clay" />
         <p className="mt-6 text-center text-sm tracking-[0.24em] text-muted uppercase">{setupNeeded ? 'Bienvenida' : 'Ingreso del equipo'}</p>
+        </StaggerItem>
 
         {demo && !setupNeeded && (
+          <StaggerItem>
           <section aria-labelledby="demo-title" className="mt-6 rounded-card bg-blush/70 p-4">
             <h2 id="demo-title" className="text-sm font-semibold">
               Entrar como…
@@ -88,8 +92,10 @@ export function Login({ setupNeeded, demo }: { setupNeeded: boolean; demo: boole
               ))}
             </ul>
           </section>
+          </StaggerItem>
         )}
 
+        <StaggerItem>
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
           {setupNeeded && (
             <>
@@ -114,7 +120,8 @@ export function Login({ setupNeeded, demo }: { setupNeeded: boolean; demo: boole
             {setupNeeded ? 'Crear la cuenta' : 'Entrar'}
           </Button>
         </form>
-      </div>
+        </StaggerItem>
+      </Stagger>
     </main>
   )
 }
