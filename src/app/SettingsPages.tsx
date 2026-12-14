@@ -59,17 +59,17 @@ function HoursEditor({ initial }: { initial: RangeDraft[] }) {
               {!list.length && <span className="text-sm text-muted">Cerrado</span>}
             </div>
             {list.map(({ r, i }) => (
-              <div key={i} className="flex items-center gap-2">
-                <TextInput type="time" aria-label={`${weekdays[wd]}: entrada`} value={r.start} onChange={e => update(i, { start: e.target.value })} className="h-11" />
-                <span className="text-muted">a</span>
-                <TextInput type="time" aria-label={`${weekdays[wd]}: salida`} value={r.end} onChange={e => update(i, { end: e.target.value })} className="h-11" />
-                <IconButton label="Quitar rango" onClick={() => setRanges(rs => rs.filter((_, j) => j !== i))}>
+              <div key={i} className="flex items-center gap-1.5">
+                <TextInput type="time" aria-label={`${weekdays[wd]}: entrada`} value={r.start} onChange={e => update(i, { start: e.target.value })} className="h-11 min-w-0 flex-1 !px-3" />
+                <span className="shrink-0 text-muted">–</span>
+                <TextInput type="time" aria-label={`${weekdays[wd]}: salida`} value={r.end} onChange={e => update(i, { end: e.target.value })} className="h-11 min-w-0 flex-1 !px-3" />
+                <IconButton label="Quitar horario" className="size-9" onClick={() => setRanges(rs => rs.filter((_, j) => j !== i))}>
                   <Trash2 className="size-4 text-muted" />
                 </IconButton>
               </div>
             ))}
-            <button type="button" className="flex items-center gap-1 self-start text-sm font-semibold text-clay" onClick={() => setRanges(rs => [...rs, { weekday: wd, start: list.length ? '14:00' : '08:00', end: list.length ? '18:00' : '12:00' }])}>
-              <Plus className="size-4" /> {list.length ? 'Agregar otro rango (ej. después del almuerzo)' : 'Abrir este día'}
+            <button type="button" className="flex items-center gap-1 self-start text-left text-sm font-semibold text-clay" onClick={() => setRanges(rs => [...rs, { weekday: wd, start: list.length ? '14:00' : '08:00', end: list.length ? '18:00' : '12:00' }])}>
+              <Plus className="size-4 shrink-0" /> {list.length ? 'Agregar otro horario (ej. después del almuerzo)' : 'Abrir este día'}
             </button>
           </Card>
         )

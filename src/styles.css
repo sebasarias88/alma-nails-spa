@@ -45,6 +45,13 @@ input[type='time'] {
   font-size: 16px;
   min-height: 2.75rem;
 }
+/* Small phones: the clock icon (desktop Chrome style) would cut the time off. Tapping the field
+   still opens the phone's own time picker. */
+@media (max-width: 30rem) {
+  input[type='time']::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
 
 /* ---------------------------------------------------------------- Alma: arches, light and motion */
 
