@@ -7,7 +7,7 @@ import { api } from '@/lib/api'
 import { useAction, useArtists, useRole, useToday } from '@/lib/queries'
 import { weekday } from '@shared/time'
 import { WhatsAppButton } from '@/lib/whatsapp'
-import { Button, Card, cx, EmptyState, ErrorBox, SectionTitle, Skeleton, SkeletonList } from '@/components/ui'
+import { Amount, Button, Card, cx, EmptyState, ErrorBox, SectionTitle, Skeleton, SkeletonList } from '@/components/ui'
 import { StaffAvatar } from './pickers'
 import { AppointmentCard } from './AppointmentCard'
 import { AppointmentSheet } from './AppointmentSheet'
@@ -64,7 +64,7 @@ export function Today() {
             <div className={cx('grid gap-3', isManager ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2')}>
               <Card>
                 <p className="text-sm text-muted">{isArtist ? 'Lo que has cobrado hoy' : 'Servicios cobrados hoy'}</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(data.incomeToday)}</p>
+                <Amount value={formatMoney(data.incomeToday)} className="mt-1 leading-8 font-semibold" />
               </Card>
               <Card>
                 <p className="text-sm text-muted">{isArtist ? 'Tus citas de hoy' : 'Citas de hoy'}</p>

@@ -6,7 +6,7 @@ import { searchKey } from '@shared/phone'
 import { addDays, localDay, todayLocal } from '@shared/time'
 import type { AppointmentSummary } from '@shared/types'
 import { api } from '@/lib/api'
-import { Card, cx, EmptyState, ErrorBox, Skeleton, TextInput } from '@/components/ui'
+import { Amount, Card, cx, EmptyState, ErrorBox, Skeleton, TextInput } from '@/components/ui'
 import { StatusBadge, statusTone } from './status'
 import { AnimatePresence, ListItem } from '@/components/motion'
 
@@ -149,7 +149,7 @@ export function AgendaList({ onOpen }: { onOpen: (id: string) => void }) {
 function Stat({ value, label, tone, small, onClick }: { value: string; label: string; tone?: 'warn'; small?: boolean; onClick?: () => void }) {
   const body = (
     <>
-      <p className={cx('font-semibold tabular-nums', small ? 'text-lg leading-7' : 'text-2xl', tone === 'warn' && 'text-clay')}>{value}</p>
+      <Amount value={value} max={small ? 1.125 : 1.5} className={cx('leading-8 font-semibold', tone === 'warn' && 'text-clay')} />
       <p className="text-xs text-muted">{label}</p>
     </>
   )

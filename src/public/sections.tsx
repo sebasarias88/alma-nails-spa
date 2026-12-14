@@ -23,29 +23,51 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
   const status = c ? todayStatus(c.hours) : null
   const featured = c?.gallery[0] ?? null
   return (
-    <header className="relative overflow-hidden">
-      {/* The soft caramel glow behind the arches (pure CSS, no image) */}
-      <div aria-hidden className="pointer-events-none absolute -top-40 right-[-20%] size-[42rem] rounded-full bg-[radial-gradient(closest-side,rgba(196,131,74,0.22),transparent)] lg:right-[-6%]" />
-      <div className="relative mx-auto grid max-w-7xl gap-8 px-5 pt-5 pb-14 md:grid-cols-[1fr_0.9fr] md:items-center md:gap-12 md:pt-12 lg:gap-20 lg:px-10 lg:pt-16 lg:pb-28">
-        <Stagger className="order-2 md:order-1" gap={0.08} delay={0.05}>
-          <m.p variants={riseIn} className="text-xs font-semibold tracking-[0.3em] text-muted uppercase">Nails Spa · Brisas de Laureles · Armenia</m.p>
+    <header className="relative flex min-h-[calc(100svh-3.75rem-env(safe-area-inset-top))] flex-col overflow-hidden md:block md:min-h-0">
+      {/* Phone: one of their designs fills the screen and fades into the page; the text sits on top. */}
+      <m.div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[72%] md:hidden"
+        initial={{ opacity: 0, scale: 1.06 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.1, ease }}
+      >
+        <img
+          src="/images/hero-nude-french-640.webp"
+          srcSet="/images/hero-nude-french-640.webp 640w, /images/hero-nude-french-920.webp 920w"
+          sizes="100vw"
+          width={640}
+          height={1113}
+          fetchPriority="high"
+          alt=""
+          className="size-full object-cover object-[50%_22%]"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(250_246_241/0.3)_0%,transparent_14%,transparent_32%,rgb(250_246_241/0.72)_56%,rgb(250_246_241/0.94)_74%,var(--color-cream)_90%)]" />
+      </m.div>
+      {/* Desktop: the soft caramel glow behind the arches (pure CSS, no image) */}
+      <div aria-hidden className="pointer-events-none absolute -top-40 right-[-6%] hidden size-[42rem] rounded-full bg-[radial-gradient(closest-side,rgba(196,131,74,0.22),transparent)] md:block" />
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pt-5 pb-8 md:grid md:grid-cols-[1fr_0.9fr] md:items-center md:gap-12 md:pt-12 md:pb-14 lg:gap-20 lg:px-10 lg:pt-16 lg:pb-28">
+        <Stagger className="md:order-1" gap={0.08} delay={0.25}>
+          <m.p variants={riseIn} className="text-xs font-semibold tracking-[0.3em] text-muted uppercase">
+            Nails Spa · <span className="hidden md:inline">Brisas de Laureles · </span>Armenia
+          </m.p>
           <m.h1 variants={riseIn} className="mt-4 font-display text-[2.9rem] leading-[1.02] font-medium tracking-tight text-ink md:text-6xl lg:text-[5.4rem] lg:leading-[0.98]">
             Elegancia que se nota en tus <em className="text-clay">manos</em>
           </m.h1>
           <m.p variants={riseIn} className="mt-3 font-script text-4xl text-caramel lg:text-5xl">
             Desde el ser
           </m.p>
-          <m.p variants={riseIn} className="mt-5 max-w-md text-[17px] leading-relaxed text-muted lg:max-w-lg lg:text-xl">
+          <m.p variants={riseIn} className="mt-4 max-w-md text-base leading-relaxed text-ink/75 md:mt-5 md:text-[17px] md:text-muted lg:max-w-lg lg:text-xl [@media(max-height:700px)]:hidden md:[@media(max-height:700px)]:block">
             Uñas, pedicure spa con hidromasaje y cuidado de manos en un espacio cálido, pensado para que te consientas sin afán.
           </m.p>
           {status && (
-            <m.p variants={riseIn} className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-sm ring-1 ring-nude/70">
+            <m.p variants={riseIn} className="mt-4 inline-flex items-center gap-2 rounded-full bg-surface/90 px-3.5 py-1.5 text-sm ring-1 ring-nude/70 backdrop-blur md:mt-5">
               <span className={cx('size-2 rounded-full', status.open ? 'bg-sage' : 'bg-muted/50')} aria-hidden />
               {status.text}
             </m.p>
           )}
-          <m.div variants={riseIn} className="mt-7 flex flex-col gap-3 sm:flex-row lg:mt-9">
-            <Button size="lg" onClick={onBook} disabled={!c} icon={<CalendarPlus className="size-5" />} className="shadow-lg shadow-clay/20 lg:h-14 lg:px-8 lg:text-[17px]">
+          <m.div variants={riseIn} className="mt-6 flex gap-3 lg:mt-9">
+            <Button size="lg" onClick={onBook} disabled={!c} icon={<CalendarPlus className="size-5" />} className="flex-1 shadow-lg shadow-clay/20 sm:flex-none lg:h-14 lg:px-8 lg:text-[17px]">
               Reservar mi cita
             </Button>
             {c && (
@@ -54,9 +76,10 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
                 onClick={() => track('whatsapp', 'portada')}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-surface px-5 font-semibold ring-1 ring-nude hover:bg-blush/50 lg:h-14 lg:px-7"
+                aria-label="Escríbenos por WhatsApp"
+                className="inline-flex h-13 w-13 shrink-0 items-center justify-center gap-2 rounded-full bg-surface font-semibold ring-1 ring-nude hover:bg-blush/50 sm:w-auto sm:px-5 lg:h-14 lg:px-7"
               >
-                <MessageCircle className="size-5 text-whatsapp" /> Escríbenos
+                <MessageCircle className="size-5 text-whatsapp" /> <span className="hidden sm:inline">Escríbenos</span>
               </a>
             )}
           </m.div>
@@ -76,7 +99,7 @@ export function Hero({ catalog, onBook }: { catalog: PublicCatalog | undefined; 
         </Stagger>
 
         {/* Arches: the big one with the team in the spa, a small one with a design */}
-        <div className="relative order-1 md:order-2">
+        <div className="relative hidden md:order-2 md:block">
           <m.div
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
